@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Dota Checker — перевод</title>
+<link rel="stylesheet" href="/ds.css">
+<link rel="stylesheet" href="/overlay_theme.css">
+<style>
+.wrap{gap:0}
+.top{padding-bottom:6px}
+.seg{display:flex;padding:3px;border-radius:10px;background:rgba(0,0,0,.32);border:1px solid var(--edge);flex:none}
+.seg button{padding:5px 11px;border-radius:7px;font-size:12px;font-weight:600;color:var(--ink2);transition:background .15s var(--out),color .15s var(--out)}
+.seg button.on{background:var(--acr3);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 6px -2px #000}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 12px 8px}
+/* поле ввода: текст или картинка */
+.box{position:relative;flex:none;border-radius:12px;background:rgba(6,8,12,.45);border:1px solid var(--edge);box-shadow:inset 0 1px 2px rgba(0,0,0,.45);transition:border-color .15s var(--out),box-shadow .15s var(--out)}
+.box:focus-within{border-color:rgba(124,211,255,.55);box-shadow:inset 0 1px 2px rgba(0,0,0,.45),0 0 0 3px rgba(124,211,255,.13)}
+textarea{display:block;width:100%;height:70px;resize:none;border:0;outline:0;background:transparent;color:var(--ink);font:14.5px/1.4 var(--ui),var(--cjk);padding:10px 12px;caret-color:var(--ice)}
+textarea::placeholder{color:var(--ink3)}
+.img{display:none;align-items:center;gap:10px;padding:8px}
+.box.hasimg textarea{display:none}
+.box.hasimg .img{display:flex}
+.img .th{width:96px;height:54px;border-radius:8px;background:#000 center/contain no-repeat;box-shadow:inset 0 0 0 1px var(--edge2);flex:none}
+.img .tx{flex:1;min-width:0;font-size:12.5px;color:var(--ink2);line-height:1.35}
+.img .tx b{display:block;color:var(--ink);font-size:13px}
+.drop{position:absolute;inset:0;border-radius:inherit;border:1.5px dashed var(--ice);background:rgba(124,211,255,.1);display:none;place-items:center;font-size:13px;font-weight:600;color:var(--ice);pointer-events:none}
+body.dragging .drop{display:grid}
+/* результат */
+.res{position:relative;flex:1;min-height:0;border-radius:12px;padding:10px 12px;background:var(--acr);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--glint);overflow:auto;user-select:text}
+.res.ok{border-color:rgba(76,212,136,.4)}
+.lbl{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink3);margin-bottom:5px}
+.lbl .ai{width:6px;height:6px;border-radius:50%;background:var(--ai)}
+.mn{font:500 17px/1.4 var(--ui),var(--cjk);color:var(--ink)}
+.mn em{font-style:normal;font-weight:700;color:var(--ice)}
+.me{font-size:12.5px;color:var(--ink2);margin-top:4px}
+.vs{display:flex;flex-direction:column;gap:2px;margin-top:8px;padding-top:6px;border-top:1px solid var(--edge)}
+.v{display:flex;gap:10px;align-items:baseline;text-align:left;padding:6px 8px;border-radius:8px;font-size:13.5px;transition:background .12s var(--out)}
+.v:hover{background:rgba(255,255,255,.06)}
+.v b{font-family:var(--ui),var(--cjk);font-weight:600;flex:none;max-width:60%}
+.v span{color:var(--ink2);font-size:12.5px;min-width:0}
+.rows .v{display:grid;grid-template-columns:minmax(0,42%) 1fr;gap:12px}
+.rows .v span{font-family:var(--ui),var(--cjk);color:var(--ink2)}
+.rows .v b{max-width:none;color:var(--ink)}
+.copied{position:absolute;right:10px;top:9px;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:650;color:var(--rad)}
+.copied::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rad);box-shadow:0 2px 8px var(--rad)}
+.busy .mn{color:var(--ink2)}
+.ld{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--edge2);border-top-color:var(--ice);animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{color:#ffb0b0}
+.foot{border-top:0;padding-top:0}
+.chips{display:flex;gap:5px;overflow-x:auto;padding:0 12px 8px;flex:none;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:550;color:var(--ink);background:var(--acr2);border:1px solid var(--edge);white-space:nowrap;transition:border-color .12s var(--out),background .12s var(--out)}
+.chips button:hover{border-color:var(--edge2);background:var(--acr3)}
+.chips button.padd{min-width:28px;color:var(--ink2);border-style:dashed}
+.chips button.bye{opacity:0;transform:scale(.8);transition:opacity .16s var(--out),transform .16s var(--out)}
+.chips .pin{flex:none;width:150px;padding:5px 9px;border-radius:8px;font:550 12px var(--ui);color:var(--ink);background:rgba(0,0,0,.35);border:1px solid rgba(124,211,255,.45);outline:0}
+.modehint{font-size:10.5px;color:var(--ink3);white-space:nowrap;max-width:90px;text-align:right;line-height:1.2}
+.recent{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.recent button{display:flex;gap:8px;text-align:left;padding:5px 6px;border-radius:7px;font-size:12.5px}
+.recent button:hover{background:rgba(255,255,255,.06)}
+.recent b{font-weight:600;font-family:var(--ui),var(--cjk);flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent span{color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.light .chips button{background:#fff}
+body.light .box{background:rgba(255,255,255,.8)}
+body.light .res{background:rgba(255,255,255,.82)}
+body.light .seg{background:rgba(20,24,40,.06)}
+body.light .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(20,24,40,.2)}
+body.light .err{color:#b52a2a}
+</style>
+</head>
+<body>
+<div class="bgl"></div>
+<div class="wrap">
+  <div class="top dz">
+    <div class="drag"><img src="/icon.svg" alt=""><div style="min-width:0"><b>Перевод</b><span id="hk">по твоим правилам</span></div></div>
+    <span class="modehint" id="mh"></span><div class="seg" id="mode"><button data-v="in" class="on" title="Чужое сообщение — на русский">Понять</button><button data-v="out" title="Твой ответ — на китайский, сразу в буфер обмена">Ответить</button></div>
+    <button class="ib" id="bimg" title="Перевести картинку из буфера (Ctrl+V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></button>
+    <button class="ib" id="bx" title="Закрыть (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="body">
+    <div class="box" id="box">
+      <textarea id="q" spellcheck="false"></textarea>
+      <div class="img"><div class="th" id="th"></div><div class="tx"><b>Картинка из буфера</b>Читаю текст с неё и перевожу по твоим правилам</div>
+        <button class="ib" id="bimgx" title="Убрать картинку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="drop">Отпусти — переведу текст с картинки</div>
+    </div>
+    <div class="res" id="res"></div>
+  </div>
+  <div class="chips" id="chips" title="Клик — перевести на китайский и скопировать"></div>
+  <div class="foot"><span><span class="kb">Enter</span> перевести</span><span><span class="kb">Ctrl+V</span> картинка</span><span><span class="kb">Tab</span> режим</span><span><span class="kb">Esc</span> закрыть</span></div>
+</div>
+<script>
+const TOKEN="__TOKEN__";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(name,args={}){const r=await fetch("/api/"+name,{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(args)});
+  const j=await r.json();if(!j.ok)throw new Error(j.error=="AUTH"?"Сначала войди в профиль в основном окне":(j.error||"ошибка"));return j.data}
+/* перетаскивание окна родным способом Windows (как за заголовок): работает и с прозрачностью, и при резком движении мыши */
+addEventListener("mousedown",e=>{if(e.button!==0||!e.target.closest(".drag,.dz")||e.target.closest("button,input,textarea,a,select,.sl,.seg,[data-c],[data-play],.chips"))return;natDrag=true;api("win_drag",{w:"tr"}).catch(()=>{})},true);
+/* родной перенос «съедает» отпускание кнопки — подчищаем JS-перетаскивание pywebview, иначе окно поехало бы за мышью */
+let natDrag=false;
+addEventListener("mousemove",e=>{if(natDrag&&!e.buttons){natDrag=false;e.stopImmediatePropagation();dispatchEvent(new MouseEvent("mouseup"))}},true);
+addEventListener("mouseup",()=>{natDrag=false},true);
+const LN={"zh-CN":"китайский","zh-TW":"китайский","en":"английский","ru":"русский","uk":"украинский","ja":"японский","ko":"корейский"};
+const st=t=>esc(t).replace(/\*{3}([^*]+)\*{3}/g,"<em>$1</em>").replace(/\*{2}([^*]+)\*{2}/g,"<b>$1</b>");
+let mode="in",busy=false,seq=0,img=null,manual=false;
+const LSg=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const QUICK=["Привет","Удачи всем","Го мид","Нужны варды","Купи варды","Подожди меня","Помоги мне","Пушим","Го смок","Отступаем","Хорошая игра","Спасибо за игру"];
+let PHR=null;
+function drawChips(){const list=PHR||[...LSg("myQuick",[]),...QUICK];$("#chips").innerHTML=list.map(q=>`<button>${esc(q)}</button>`).join("")+'<button class="padd" title="Добавить свою фразу">+</button>'}
+async function loadChips(){try{PHR=(await api("phrases")).items}catch(e){}drawChips()}
+function recent(){const l=LSg("ovlRecent",[]);return l.length?`<div class="recent">${l.slice(0,4).map(x=>`<button class="v" data-t="${esc(x.copy)}"><b>${esc(x.copy)}</b><span>${esc(x.src)}</span></button>`).join("")}</div>`:""}
+function idle(){show(`<div class="lbl">${LSg("ovlRecent",[]).length?"Недавние — клик копирует":"Перевод появится здесь"}</div>`+(recent()||`<div class="me">Пиши по-русски — переведу на китайский. Вставь китайское сообщение — переведу на русский. Картинка — Ctrl+V.</div>`))}
+function pushRecent(src,copy){if(!copy)return;const l=LSg("ovlRecent",[]).filter(x=>x.copy!=copy);l.unshift({src,copy});LSs("ovlRecent",l.slice(0,8))}
+function autoMode(){if(manual)return;const t=$("#q").value;const ru=/[А-Яа-яЁё]/.test(t),zh=/[\u4e00-\u9fff]/.test(t);const v=ru&&!zh?"out":"in";if(v!=mode)setMode(v,true)}
+function setMode(v,auto){mode=v;if(!auto)manual=true;$("#mh").textContent=manual?"вручную":"авто по языку";document.querySelectorAll("#mode button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
+  $("#q").placeholder=v=="in"?"Вставь чужое сообщение или картинку (Ctrl+V) и нажми Enter":"Напиши ответ по-русски и нажми Enter — перевод сразу в буфер"}
+async function load(){try{const s=await api("tr_state");document.body.classList.toggle("light",s.theme=="light");document.body.dataset.bg=s.bg||"aurora";
+  $("#hk").textContent=s.key?s.key+" — показать / скрыть":"по твоим правилам"}catch(e){}}
+function show(html,cls=""){const r=$("#res");r.className="res "+cls;r.innerHTML=html}
+function wait(t){show(`<div class="mn"><span class="ld"></span>${esc(t)}</div>`,"busy")}
+function fail(e){show(`<div class="lbl">Не получилось</div><div class="mn err">${esc(e.message||e)}</div>`)}
+async function go(){
+  if(img)return goImg();
+  const t=$("#q").value.trim();if(!t||busy)return;busy=true;const my=++seq;wait("Перевожу…");
+  try{const r=await api("tr",{text:t,mode});if(my!=seq)return;
+    const main=mode=="in"&&r.mean&&/[一-鿿]/.test(r.main||"")?r.mean:(r.main||r.tr);
+    show(`<div class="lbl"><i class="ai"></i>${mode=="in"?"С языка: "+esc(LN[r.src]||r.src||"—"):"На китайский"} · нейросеть</div><div class="mn">${st(main)}</div>`+
+      (mode=="out"&&r.mean?`<div class="me">Смысл: «${esc(r.mean)}»</div>`:"")+
+      (r.variants&&r.variants.length?`<div class="vs">${r.variants.map(v=>`<button class="v" data-t="${esc(v.text.replace(/\*/g,""))}"><b>${st(v.text)}</b><span>${esc(v.mean)}</span></button>`).join("")}</div>`:"")+
+      (r.copied?'<span class="copied">скопировано — вставь в чат Ctrl+V</span>':""),r.copied?"ok":"");
+    pushRecent(t,mode=="out"?(r.copy||r.tr||main):main);
+    if(r.copied){$("#q").value="";manual=false;if(!(r.variants&&r.variants.length))setTimeout(()=>api("tr_toggle",{show:false}).catch(()=>{}),900)}}
+  catch(e){if(my==seq)fail(e)}finally{busy=false}}
+/* ---- картинка: Ctrl+V, перетащить, кнопка ---- */
+function shrink(src){return new Promise((res,rej)=>{const url=typeof src=="string"?src:URL.createObjectURL(src),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);if(typeof src!="string")URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.9))};
+  im.onerror=()=>rej(new Error("не получилось открыть картинку"));im.src=url})}
+async function setImg(src){if(busy)return;try{img=await shrink(src)}catch(e){fail(e);return}
+  $("#th").style.backgroundImage=`url('${img}')`;$("#box").classList.add("hasimg");goImg()}
+function clearImg(){img=null;seq++;$("#box").classList.remove("hasimg");$("#q").focus()}
+async function goImg(){if(!img||busy)return;busy=true;const my=++seq;wait("Читаю текст с картинки…");
+  try{const r=await api("tr_image",{image:img});if(my!=seq)return;const rows=r.rows||[];
+    show(`<div class="lbl"><i class="ai"></i>С картинки · ${esc(r.model||"нейросеть")} · ${((r.ms||0)/1000).toFixed(1)} с${rows.length?" · клик по строке — скопировать":""}</div>`+
+      (rows.length?`<div class="vs rows" style="border:0;margin:0;padding:0">${rows.map(x=>`<button class="v" data-t="${esc(x.tr)}"><span>${esc(x.src)}</span><b>«${esc(x.tr)}»</b></button>`).join("")}</div>`
+        :`<div class="mn">${st(r.mean||r.main||r.copy||"")}</div>${r.mean&&r.main&&r.mean!=r.main?`<div class="me">${st(r.main)}</div>`:""}`))}
+  catch(e){if(my==seq)fail(e)}finally{busy=false}}
+document.addEventListener("paste",e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith("image/"));if(!it)return;e.preventDefault();setImg(it.getAsFile())});
+$("#bimg").onclick=async()=>{try{const r=await api("clip_image");setImg(r.image)}catch(e){fail(e)}};
+$("#bimgx").onclick=clearImg;
+let dragN=0;
+addEventListener("dragenter",e=>{if([...(e.dataTransfer?.items||[])].some(i=>i.kind=="file")){dragN++;document.body.classList.add("dragging");e.preventDefault()}});
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("dragleave",()=>{if(--dragN<=0){dragN=0;document.body.classList.remove("dragging")}});
+addEventListener("drop",e=>{e.preventDefault();dragN=0;document.body.classList.remove("dragging");const f=[...(e.dataTransfer?.files||[])].find(f=>f.type.startsWith("image/"));if(f)setImg(f)});
+/* ---- копирование варианта ---- */
+$("#res").addEventListener("click",async e=>{const b=e.target.closest(".v");if(!b)return;try{await api("clip",{text:b.dataset.t});$("#res").querySelector(".copied")?.remove();
+  $("#res").classList.add("ok");$("#res").insertAdjacentHTML("beforeend",'<span class="copied">скопировано</span>');if(!img)setTimeout(()=>api("tr_toggle",{show:false}).catch(()=>{}),700)}catch(x){}});
+function focusIn(){load();const q=$("#q");q.focus();q.select()}
+window.focusIn=focusIn;
+$("#q").addEventListener("input",()=>{autoMode();if(!$("#q").value.trim()){manual=false;$("#mh").textContent="авто по языку"}});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.classList.contains("padd")){chipAdd();return}if(!b||busy)return;$("#q").value=b.textContent;setMode("out",true);go()});
+$("#q").addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();go()}else if(e.key=="Tab"){e.preventDefault();setMode(mode=="in"?"out":"in")}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){e.preventDefault();if(img){clearImg();return}api("tr_toggle",{show:false}).catch(()=>{})}
+  else if(e.key=="Enter"&&img&&document.activeElement!==$("#q")){e.preventDefault();goImg()}});
+document.querySelectorAll("#mode button").forEach(b=>b.onclick=()=>{setMode(b.dataset.v);$("#q").focus()});
+$("#bx").onclick=()=>api("tr_toggle",{show:false}).catch(()=>{});
+addEventListener("focus",()=>{load();if(!img)$("#q").focus()});
+document.addEventListener("contextmenu",e=>{if(e.target.tagName!="TEXTAREA")e.preventDefault()});
+setMode("in",true);drawChips();loadChips();idle();load();setTimeout(()=>$("#q").focus(),60);
+addEventListener("focus",loadChips);
+/* своя фраза прямо отсюда: «+» → поле → Enter. Правая кнопка по фразе — убрать. Полный редактор — во вкладке «Переводчик» */
+function chipAdd(){const c=$("#chips");if(c.querySelector("input"))return;const pb=c.querySelector(".padd");
+  pb.insertAdjacentHTML("beforebegin",'<input class="pin" maxlength="140" placeholder="Своя фраза — Enter" spellcheck="false">');const i=c.querySelector(".pin");i.focus();
+  i.onkeydown=async ev=>{ev.stopPropagation();if(ev.key=="Escape"){i.remove();return}if(ev.key!="Enter")return;ev.preventDefault();const v=i.value.trim();i.remove();
+    if(!v)return;try{PHR=(await api("phrases",{add:v})).items;drawChips()}catch(x){}};i.onblur=()=>setTimeout(()=>i.isConnected&&!i.value&&i.remove(),150)}
+$("#chips").addEventListener("contextmenu",async e=>{const b=e.target.closest("button:not(.padd)");if(!b)return;e.preventDefault();
+  b.classList.add("bye");try{PHR=(await api("phrases",{remove:b.textContent})).items}catch(x){}setTimeout(drawChips,180)});
+</script>
+</body>
+</html>

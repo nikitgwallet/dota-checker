@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Dota Checker — быстрый перевод</title>
+<link rel="stylesheet" href="/ds.css">
+<link rel="stylesheet" href="/overlay_theme.css">
+<style>
+.body{flex:1;min-height:0;padding:0 12px 10px;display:flex;flex-direction:column;gap:6px}
+.res{position:relative;flex:1;min-height:0;overflow:auto;border-radius:12px;padding:10px 12px;background:var(--acr);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--glint);user-select:text}
+.res.ok{border-color:rgba(76,212,136,.4)}
+.lbl{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink3);margin-bottom:4px}
+.lbl i{width:6px;height:6px;border-radius:50%;background:var(--ai)}
+.src{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;font-family:var(--ui),var(--cjk)}
+.mn{font:500 17px/1.4 var(--ui),var(--cjk)}
+.mn em{font-style:normal;font-weight:700;color:var(--ice)}
+.me{font-size:12.5px;color:var(--ink2);margin-top:3px}
+.ok-note{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;font-weight:650;color:var(--rad)}
+.ok-note::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rad);box-shadow:0 2px 8px var(--rad)}
+.rows{display:grid;grid-template-columns:minmax(0,42%) 1fr;gap:3px 12px;font-size:13px}
+.rows span{color:var(--ink2);font-family:var(--ui),var(--cjk)}
+.rows b{font-weight:600;font-family:var(--ui),var(--cjk)}
+.ld{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--edge2);border-top-color:var(--ice);animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{color:#ffb0b0;font-size:13.5px}
+.bar{position:absolute;left:0;bottom:0;height:2px;background:var(--ice);opacity:.5;border-radius:2px}
+body.light .res{background:rgba(255,255,255,.82)}
+body.light .err{color:#b52a2a}
+</style>
+</head>
+<body>
+<div class="bgl"></div>
+<div class="wrap">
+  <div class="top dz">
+    <div class="drag"><img src="/icon.svg" alt=""><div style="min-width:0"><b>Быстрый перевод</b><span id="hk">из буфера обмена</span></div></div>
+    <button class="ib" id="bx" title="Скрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="body"><div class="res" id="res"><div class="mn"><span class="ld"></span>Перевожу…</div></div></div>
+</div>
+<script>
+const TOKEN="__TOKEN__";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const st=t=>esc(t).replace(/\*{3}([^*]+)\*{3}/g,"<em>$1</em>").replace(/\*{2}([^*]+)\*{2}/g,"<b>$1</b>");
+async function api(name,args={}){const r=await fetch("/api/"+name,{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(args)});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||"ошибка");return j.data}
+/* перетаскивание окна родным способом Windows (как за заголовок): работает и с прозрачностью, и при резком движении мыши */
+addEventListener("mousedown",e=>{if(e.button!==0||!e.target.closest(".drag,.dz")||e.target.closest("button,input,textarea,a,select,.sl,.seg,[data-c],[data-play],.chips"))return;natDrag=true;api("win_drag",{w:"qt"}).catch(()=>{})},true);
+/* родной перенос «съедает» отпускание кнопки — подчищаем JS-перетаскивание pywebview, иначе окно поехало бы за мышью */
+let natDrag=false;
+addEventListener("mousemove",e=>{if(natDrag&&!e.buttons){natDrag=false;e.stopImmediatePropagation();dispatchEvent(new MouseEvent("mouseup"))}},true);
+addEventListener("mouseup",()=>{natDrag=false},true);
+const HOLD=15;let lastT=0,hover=false,hideAt=0;
+function render(q){
+  document.body.classList.toggle("light",q.theme=="light");document.body.dataset.bg=q.bg||"aurora";
+  $("#hk").textContent=q.key?q.key+" — перевести буфер ещё раз":"из буфера обмена";
+  const R=$("#res");
+  if(q.state=="busy"){R.className="res";R.innerHTML=`<div class="mn"><span class="ld"></span>${q.kind=="image"?"Читаю текст с картинки…":"Перевожу…"}</div>`;return}
+  if(q.state=="err"){R.className="res";R.innerHTML=`<div class="lbl">Не получилось</div><div class="err">${esc(q.err)}</div>`;return}
+  if(q.state!="ok"||!q.res)return;
+  const r=q.res;
+  if(q.kind=="image"){const rows=r.rows||[];
+    R.className="res";R.innerHTML=`<div class="lbl"><i></i>С картинки · ${esc(r.model||"нейросеть")}</div>`+(rows.length?`<div class="rows">${rows.map(x=>`<span>${esc(x.src)}</span><b>«${esc(x.tr)}»</b>`).join("")}</div>`:`<div class="mn">${st(r.mean||r.main||r.copy||"")}</div>`);return}
+  const main=q.kind=="in"&&r.mean&&/[一-鿿]/.test(r.main||"")?r.mean:(r.main||r.tr);
+  R.className="res"+(r.copied?" ok":"");
+  R.innerHTML=`<div class="lbl"><i></i>${q.kind=="out"?"Твой ответ → китайский":"Сообщение → русский"} · нейросеть</div><div class="src">${esc(q.src)}</div><div class="mn">${st(main)}</div>`+
+    (q.kind=="out"&&r.mean?`<div class="me">Смысл: «${esc(r.mean)}»</div>`:"")+(r.copied?`<div class="ok-note">Скопировано — в чате Dota нажми Ctrl+V</div>`:"")}
+async function poll(){try{const q=await api("qt_state");if(q.t!==lastT){lastT=q.t;render(q);hideAt=q.state=="busy"?0:Date.now()+HOLD*1000}}catch(e){}
+  if(hideAt&&!hover&&Date.now()>hideAt){hideAt=0;api("qt_hide").catch(()=>{})}
+  setTimeout(poll,300)}
+document.addEventListener("mouseenter",()=>{hover=true});document.addEventListener("mouseleave",()=>{hover=false;if(hideAt)hideAt=Date.now()+4000});
+$("#bx").onclick=()=>{hideAt=0;api("qt_hide").catch(()=>{})};
+document.addEventListener("contextmenu",e=>e.preventDefault());
+poll();
+</script>
+</body>
+</html>

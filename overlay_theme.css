@@ -1,0 +1,79 @@
+/* Всплывающие окна поверх Dota — дизайн «Акрил» 4.0. Шрифты и токены — в /ds.css */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:transparent!important;font:500 13.5px/1.4 var(--ui);color:var(--ink);-webkit-font-smoothing:antialiased;user-select:none;font-variant-numeric:tabular-nums;
+  --fg:var(--ink);--muted:var(--ink2);--dim:var(--ink3);--stroke:var(--edge);--blue:var(--ice);--green:var(--rad)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+
+/* фон окна: графит + мягкий свет монитора сверху */
+.bgl{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:radial-gradient(120% 70% at 50% -20%,rgba(124,211,255,.10),transparent 60%),linear-gradient(180deg,var(--ground2),var(--ground))}
+.bgl::before,.bgl::after{content:"";position:absolute;inset:0}
+body[data-bg=photo] .bgl::before{inset:-14px;background:url(/bg.jpg) center/cover no-repeat;filter:blur(8px) brightness(.42) saturate(1.05)}
+body[data-bg=photo] .bgl::after{background:linear-gradient(180deg,rgba(14,16,23,.35),rgba(14,16,23,.75))}
+
+/* рамка окна — край акрила ловит свет */
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;border:1px solid var(--edge2);border-radius:0;
+  box-shadow:inset 0 1px 0 var(--glint);animation:ovIn .18s var(--out) both}
+@keyframes ovIn{from{opacity:0;transform:translateY(-4px)}}
+
+/* шапка — за неё окно таскается */
+.top{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 12px;flex:none}
+.drag{flex:1;display:flex;align-items:center;gap:10px;min-width:0;cursor:grab}
+.drag:active{cursor:grabbing}
+.drag img{width:22px;height:22px;border-radius:7px;flex:none;pointer-events:none}
+.drag br{display:none}
+.drag b{display:block;font:700 13px/1.2 var(--wide);text-shadow:0 0 14px rgba(124,211,255,.18);letter-spacing:.01em;white-space:nowrap;pointer-events:none}
+.drag span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+
+.ib{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;color:var(--ink2);
+  background:rgba(255,255,255,.05);border:1px solid var(--edge);transition:background .15s var(--out),color .15s var(--out),transform .12s var(--out)}
+.ib:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+.ib:active{transform:scale(.94)}
+.ib svg{width:13px;height:13px}
+#bhide:hover,#bx:hover{background:rgba(255,100,100,.18);color:#fff}
+
+.kb{display:inline-block;font:600 10.5px/1 var(--ui);letter-spacing:.02em;padding:4px 7px;border-radius:7px;white-space:nowrap;color:var(--ink);
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid var(--edge2);box-shadow:0 1px 0 rgba(0,0,0,.5)}
+
+/* ползунок прозрачности */
+.op{flex:none;display:flex;align-items:center;gap:10px;padding:2px 12px 8px}
+.op small{font-size:11px;color:var(--ink3);white-space:nowrap}
+.sl{position:relative;flex:1;height:22px;border-radius:99px;overflow:hidden;cursor:pointer;touch-action:none;background:rgba(0,0,0,.32);border:1px solid var(--edge)}
+.sl .fl{position:absolute;inset:0 auto 0 0;width:50%;border-radius:inherit;background:linear-gradient(90deg,rgba(124,211,255,.25),rgba(124,211,255,.55));transition:width .2s var(--out)}
+.sl.dragging .fl{transition:none}
+.sl svg{position:absolute;left:8px;top:50%;width:12px;height:12px;transform:translateY(-50%);color:var(--ink);pointer-events:none}
+.sl b{position:absolute;right:9px;top:50%;transform:translateY(-50%);font:600 11px var(--ui);color:var(--ink);pointer-events:none}
+.sl.hi b{color:var(--ink)}
+
+/* плашки состояния */
+.banner{flex:none;margin:0 12px 8px;padding:7px 11px;border-radius:10px;font-size:12px;font-weight:600;display:none;align-items:center;gap:8px;
+  background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.28);color:var(--amber)}
+.banner::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 2px 8px currentColor;flex:none}
+.banner.c{background:rgba(124,211,255,.08);border-color:rgba(124,211,255,.25);color:var(--ice)}
+.banner.on{display:flex}
+body.mini .banner{display:none!important}
+.note{margin:0 12px 8px;padding:8px 11px;border-radius:10px;background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.25);color:var(--amber);font-size:12px;display:none}
+
+.list::-webkit-scrollbar,.res::-webkit-scrollbar{width:8px}
+.list::-webkit-scrollbar-thumb,.res::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+
+.foot{flex:none;padding:8px 12px 10px;border-top:1px solid var(--edge);display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--ink3)}
+.foot span{display:inline-flex;align-items:center;gap:5px}
+
+/* ---------- светлая тема: матовый белый акрил ---------- */
+body.light{--ink:#151821;--ink2:#555a6b;--ink3:#7d8294;--edge:rgba(20,24,40,.08);--edge2:rgba(20,24,40,.13);--glint:rgba(255,255,255,.9);
+  --ice:#1a8fd6;--rad:#16a35a;--dire:#d93a3a;--amber:#b36b00;--ai:#6b4fd8;color:var(--ink)}
+body.light .bgl{background:radial-gradient(120% 70% at 50% -20%,rgba(26,143,214,.10),transparent 60%),linear-gradient(180deg,#F2F4F8,#E6E9F0)}
+body.light[data-bg=photo] .bgl::before{filter:blur(6px) brightness(1.15) saturate(.8);opacity:.5}
+body.light[data-bg=photo] .bgl::after{background:linear-gradient(180deg,rgba(242,244,248,.55),rgba(230,233,240,.8))}
+body.light .ib{background:rgba(255,255,255,.7)}
+body.light .ib:hover{background:#fff}
+body.light .kb{background:#fff;color:var(--ink);box-shadow:0 1px 0 rgba(20,24,40,.15)}
+body.light .sl{background:rgba(20,24,40,.08)}
+body.light .sl .fl{background:linear-gradient(90deg,rgba(26,143,214,.25),rgba(26,143,214,.5))}
+body.light .list::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18)}
+
+/* тянуть окно можно за шапку и пустые места — курсор подсказывает */
+.dz{cursor:grab}.dz:active{cursor:grabbing}.dz button,.dz .sl{cursor:pointer}

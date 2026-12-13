@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Dota Checker — саундпад</title>
+<style>
+/* выбранная фраза: имя целиком, под ним большая кнопка «Сказать» */
+.cur{position:relative;isolation:isolate;margin:0 12px 10px;padding:10px 10px 10px 12px;border-radius:14px;display:grid;grid-template-columns:1fr auto;gap:8px 8px;align-items:center;flex:none;
+  background:var(--acr2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--glint),var(--sh)}
+.cur .ci{grid-column:1/-1;min-width:0}
+.cur small{display:block;font-size:11px;color:var(--ink3)}
+.cur b{display:block;font:600 15px/1.3 var(--ui),var(--cjk);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.say{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;border-radius:10px;font-weight:650;font-size:13px;color:#061c29;
+  background:var(--ice);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:transform .12s var(--out),background .15s var(--out);min-width:0}
+.say span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.say::after{content:"";position:absolute;left:14%;right:14%;bottom:-9px;height:12px;border-radius:50%;background:var(--ice);filter:blur(10px);opacity:.45;z-index:-1}
+.say:hover{background:#9adeff}.say:active{transform:scale(.98)}
+.say svg{width:12px;height:12px;flex:none}
+.say.playing{background:var(--rad);color:#04220f}.say.playing::after{background:var(--rad);opacity:.6}
+.unsel{flex:none;height:36px;padding:0 12px;border-radius:10px;display:none;align-items:center;gap:6px;font-size:12px;font-weight:600;background:rgba(255,255,255,.05);border:1px solid var(--edge);color:var(--ink2);transition:background .15s var(--out)}
+.unsel:hover{background:rgba(255,100,100,.18);color:#fff}
+.unsel svg{width:10px;height:10px}
+body.hassel .unsel{display:flex}
+body:not(.hassel) .say{grid-column:1/-1}
+#cname.none{color:var(--ink3);font-weight:500}
+body:not(.hassel) .say{opacity:.4;pointer-events:none}
+/* список фраз: строки — видно больше фраз, легко попасть мышкой */
+.list{flex:1;overflow:auto;padding:0 8px 8px 12px;display:flex;flex-direction:column;gap:4px}
+.it{position:relative;display:flex;align-items:center;gap:10px;min-height:40px;padding:5px 8px 5px 5px;border-radius:10px;cursor:pointer;
+  background:var(--acr);border:1px solid var(--edge);transition:border-color .12s var(--out),background .12s var(--out)}
+.it:hover{background:var(--acr2);border-color:var(--edge2)}
+.it.sel{border-color:rgba(124,211,255,.55);background:linear-gradient(90deg,rgba(124,211,255,.14),transparent 70%),var(--acr2)}
+.it .no{width:18px;text-align:right;font:500 10.5px var(--wide);color:var(--ink3);flex:none}
+.it .pl{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;color:var(--ground);background:var(--ink);transition:transform .12s var(--out)}
+.it .pl:active{transform:scale(.92)}
+.it .pl svg{width:10px;height:10px}
+.it .n{flex:1;min-width:0;font-size:13px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--ui),var(--cjk)}
+.it .kb{flex:none}
+.it .pg{position:absolute;left:8px;bottom:0;height:2px;width:0;border-radius:2px;background:var(--rad)}
+.it.playing .pg{width:calc(100% - 16px);transition:width var(--d,1.5s) linear}
+.it.playing{border-color:rgba(76,212,136,.5)}
+.eq{display:none;gap:2px;align-items:flex-end;height:11px}
+.eq i{width:2.5px;background:currentColor;border-radius:2px;animation:eq .5s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}
+@keyframes eq{from{height:3px}to{height:11px}}
+.it.playing .eq{display:flex}.it.playing .pl svg{display:none}
+.it.playing .pl{background:var(--rad);color:#04220f}
+.empty{padding:26px 16px;text-align:center;color:var(--ink2);font-size:13px}
+.op{padding:6px 12px 6px}
+/* свёрнутый вид — одна строка поверх игры */
+body.mini .list,body.mini .foot,body.mini .note,body.mini .op,body.mini .top{display:none}
+body.mini .cur{margin:0;height:100%;border-radius:0;border:0;padding:0 8px 0 4px;background:none;box-shadow:none;display:flex;gap:8px}
+body.mini .cur .ci small,body.mini .unsel{display:none}
+body.mini .cur b{-webkit-line-clamp:1;font-size:14px}
+body.mini .cur .ci{flex:1}
+body:not(.mini) .mini-only{display:none!important}body.mini .mini-only{display:grid}
+.cur .drg{display:none}
+body.mini .cur .drg{display:grid;width:20px;height:36px;place-items:center;color:var(--ink3);cursor:grab;flex:none}
+.ci b .x{display:none}
+body.light .cur,body.light .it{background:rgba(255,255,255,.8)}
+body.light .it .pl{background:#151821;color:#fff}
+body.light .say{color:#fff}
+</style>
+<link rel="stylesheet" href="/ds.css">
+<link rel="stylesheet" href="/overlay_theme.css">
+</head>
+<body>
+<div class="bgl"></div>
+<div class="wrap">
+  <div class="top dz">
+    <div class="drag"><img src="/icon.svg" alt=""><div style="min-width:0"><b>Саундпад</b><br><span id="hint">Выбери фразу · клавиша — сказать</span></div></div>
+    <button class="ib" id="bmin" title="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
+    <button class="ib" id="bhide" title="Скрыть (клавиша показа вернёт)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="cur">
+    <div class="drg drag" title="Перетащить"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></div>
+    <div class="ci dz"><small id="csub">Выбрано</small><b id="cname">—</b></div>
+    <button class="say" id="bsay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><span id="saytxt">Сказать</span></button>
+    <button class="unsel" id="bunsel" title="Снять выбор — клавиша «Сказать» будет молчать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Снять</button>
+    <button class="ib mini-only" id="bmax" title="Развернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <div class="banner" id="ban"></div>
+  <div class="note" id="note"></div>
+  <div class="list" id="list"></div>
+  <div class="op"><small>Прозрачность</small><div class="sl" id="sl" title="Насколько видно игру сквозь оверлей"><i class="fl" id="slf"></i>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg><b id="slv">88%</b></div></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+const TOKEN="__TOKEN__";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nice=n=>String(n).replace(/\.(mp3|wav|ogg|flac|m4a)$/i,"");
+async function api(name,args={}){const r=await fetch("/api/"+name,{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(args)});
+  const j=await r.json();if(!j.ok)throw new Error(j.error=="AUTH"?"Сначала войди в профиль в основном окне":(j.error||"ошибка"));return j.data}
+/* перетаскивание окна родным способом Windows (как за заголовок): работает и с прозрачностью, и при резком движении мыши */
+addEventListener("mousedown",e=>{if(e.button!==0||!e.target.closest(".drag,.dz")||e.target.closest("button,input,textarea,a,select,.sl,.seg,[data-c],[data-play],.chips"))return;natDrag=true;api("win_drag",{w:"ovl"}).catch(()=>{})},true);
+/* родной перенос «съедает» отпускание кнопки — подчищаем JS-перетаскивание pywebview, иначе окно поехало бы за мышью */
+let natDrag=false;
+addEventListener("mousemove",e=>{if(natDrag&&!e.buttons){natDrag=false;e.stopImmediatePropagation();dispatchEvent(new MouseEvent("mouseup"))}},true);
+addEventListener("mouseup",()=>{natDrag=false},true);
+let S=null,lastKey="",lastSel="";
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+function render(s){
+  const k=s.keys||{};
+  document.body.classList.toggle("mini",!!s.collapsed);
+  document.body.classList.toggle("light",s.theme=="light");document.body.dataset.bg=s.bg||"aurora";
+  document.body.classList.toggle("hassel",!!s.sel);
+  $("#cname").textContent=s.sel?nice(s.sel):(s.files.length?"ничего не выбрано":"нет фраз");$("#cname").classList.toggle("none",!s.sel);
+  $("#csub").textContent=s.oneshot?"Выбрано · один раз":"Выбрано";
+  const ban=$("#ban");
+  if(s.paused){ban.className="banner on";ban.textContent=`Бинды звуков на паузе${s.pause_key?" · "+s.pause_key+" — включить":""}`}
+  else if(s.chat_open){ban.className="banner c on";ban.textContent="Пишешь в чат — бинды на буквах отпущены до Enter/Esc"}else ban.className="banner";
+  const playingSel=s.playing&&s.playing==s.sel;
+  $("#bsay").classList.toggle("playing",!!playingSel);
+  $("#saytxt").textContent=playingSel?"Звучит…":(k.play?"Сказать · "+k.play:"Сказать");
+  $("#hint").textContent=k.prev||k.next?`${k.prev||"—"} / ${k.next||"—"} — выбрать`:"Выбери фразу мышкой";
+  const note=$("#note");
+  if(!s.sound_ok){note.style.display="block";note.textContent="Саундпад выключен — проверь звук в программе (вкладка «Саундпад»)"}else note.style.display="none";
+  const key=JSON.stringify([s.files,s.sel,s.playing]);
+  if(key!==lastKey){lastKey=key;
+    $("#list").innerHTML=s.files.length?s.files.map((f,i)=>`<div class="it ${f.name==s.sel?"sel":""} ${f.name==s.playing?"playing":""}" data-n="${esc(f.name)}" title="Клик — выбрать, двойной клик или ▶ — сказать сразу">
+      <span class="no">${i+1}</span><button class="pl" data-play="${esc(f.name)}" title="Сказать сейчас">${PLAY}<span class="eq"><i></i><i></i><i></i></span></button>
+      <span class="n">${esc(nice(f.name))}</span>${f.key?`<span class="kb">${esc(f.key)}</span>`:""}<i class="pg"></i></div>`).join(""):'<div class="empty">В папке с фразами пусто.<br>Добавь mp3 во вкладке «Саундпад».</div>';
+    if(s.sel!==lastSel){lastSel=s.sel;const el=document.querySelector(`.it.sel`);if(el)el.scrollIntoView({block:"nearest",behavior:"smooth"})}}
+  if(!slDrag&&s.alpha!=null)slSet(s.alpha);
+  $("#foot").innerHTML=[[k.toggle,"показать/скрыть"],[k.play,"сказать"],[k.prev&&k.next?k.prev+" / "+k.next:"","выбор"],[s.stop_key,"стоп"]]
+    .filter(x=>x[0]).map(([a,b])=>`<span><span class="kb">${esc(a)}</span>${b}</span>`).join("")}
+async function poll(){try{S=await api("overlay_state");render(S)}catch(e){$("#note").style.display="block";$("#note").textContent=e.message}}
+setInterval(poll,500);poll();
+$("#list").addEventListener("click",async e=>{const p=e.target.closest("[data-play]");
+  if(p){e.stopPropagation();try{await api("overlay_play",{name:p.dataset.play})}catch(x){}poll();return}
+  const it=e.target.closest(".it");if(!it)return;const n=it.dataset.n==S?.sel?"":it.dataset.n;   // повторный клик — снять выбор
+  try{S=await api("overlay_select",{name:n});render(S)}catch(x){}});
+$("#bunsel").onclick=async()=>{try{S=await api("overlay_select",{name:""});render(S)}catch(x){}};
+$("#list").addEventListener("dblclick",async e=>{const it=e.target.closest(".it");if(it){try{await api("overlay_play",{name:it.dataset.n})}catch(x){}poll()}});
+$("#bsay").onclick=async()=>{if(!S?.sel)return;try{await api("overlay_play")}catch(e){$("#note").style.display="block";$("#note").textContent=e.message}poll()};
+$("#bmin").onclick=async()=>{S=await api("overlay_collapse",{on:true});render(S)};
+$("#bmax").onclick=async()=>{S=await api("overlay_collapse",{on:false});render(S)};
+$("#bhide").onclick=()=>api("overlay_hide").catch(()=>{});
+/* прозрачность: 100% = окно сплошное, ниже — сквозь него видно Dota */
+let slDrag=false,slT=0,slPend=null;const SMIN=.35;
+function slSet(a){a=Math.max(SMIN,Math.min(1,a));const k=(a-SMIN)/(1-SMIN);$("#slf").style.width=(8+k*92)+"%";$("#slv").textContent=Math.round(a*100)+"%";$("#sl").classList.toggle("hi",k>.82)}
+function slSend(a,now){slPend=a;const t=Date.now();if(!now&&t-slT<90)return;slT=t;const v=slPend;slPend=null;api("overlay_alpha",{value:v}).catch(()=>{})}
+function slAt(e){const r=$("#sl").getBoundingClientRect();const k=Math.max(0,Math.min(1,(e.clientX-r.left-r.width*.08)/(r.width*.92)));return k>.97?1:+(SMIN+k*(1-SMIN)).toFixed(2)}
+$("#sl").addEventListener("pointerdown",e=>{slDrag=true;$("#sl").classList.add("dragging");$("#sl").setPointerCapture(e.pointerId);const a=slAt(e);slSet(a);slSend(a)});
+$("#sl").addEventListener("pointermove",e=>{if(!slDrag)return;const a=slAt(e);slSet(a);slSend(a)});
+const slUp=e=>{if(!slDrag)return;slDrag=false;$("#sl").classList.remove("dragging");slSend(slAt(e),true)};
+$("#sl").addEventListener("pointerup",slUp);$("#sl").addEventListener("pointercancel",slUp);
+$("#sl").addEventListener("wheel",e=>{e.preventDefault();const a=Math.max(SMIN,Math.min(1,+((S?.alpha??.88)-Math.sign(e.deltaY)*.05).toFixed(2)));if(S)S.alpha=a;slSet(a);slSend(a,true)},{passive:false});
+document.addEventListener("contextmenu",e=>e.preventDefault());
+</script>
+</body>
+</html>
