@@ -34,8 +34,10 @@ jobs:
           $d = "DotaChecker"
           New-Item -ItemType Directory $d | Out-Null
           Copy-Item "dist/Dota Companion.exe" $d
-          Get-ChildItem -File | Where-Object { $_.Extension -in '.py','.html','.css','.js','.ico','.png','.svg','.txt','.bat','.ps1','.md' } | Copy-Item -Destination $d
+          $skip = 'install.bat','run.bat','build_exe.bat','launcher.py','diag.bat'
+          Get-ChildItem -File | Where-Object { ($_.Extension -in @('.py','.html','.css','.js','.ico','.png','.svg','.txt','.bat','.ps1','.md')) -and ($skip -notcontains $_.Name) } | Copy-Item -Destination $d
           Compress-Archive -Path $d -DestinationPath DotaChecker.zip -Force
+          Copy-Item "Установить Dota Checker.bat" "DotaChecker-Setup.bat"
 
       - name: Публикация (всегда последняя версия)
         uses: softprops/action-gh-release@v2
@@ -44,7 +46,10 @@ jobs:
           name: Dota Checker — последняя версия
           make_latest: true
           body: |
-            **Скачай `DotaChecker.zip`**, распакуй и запусти **`Dota Companion.exe`** — Python ставить не нужно.
+            **Самый простой способ:** скачай **`DotaChecker-Setup.bat`** и запусти — он сам всё скачает, поставит и создаст ярлык. Python не нужен.
+            Или вручную: скачай `DotaChecker.zip`, распакуй и запусти **`Dota Companion.exe`**.
             Потом: создай профиль → Настройки → вставь свой Steam Web API ключ → играй.
-            Обновление: скачай архив заново и запусти `Обновить.bat` — настройки и ключи сохранятся.
-          files: DotaChecker.zip
+            Обновление: просто запусти `DotaChecker-Setup.bat` ещё раз — настройки и ключи сохранятся.
+          files: |
+            DotaChecker.zip
+            DotaChecker-Setup.bat
