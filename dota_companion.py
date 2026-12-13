@@ -91,7 +91,7 @@ DEFAULT_CONFIG = {
     "chat_pause": True,        # Enter в Dota открыл чат — бинды на буквах временно отключаются
     "ovl_oneshot": False,      # после «Сказать» выбор снимается
     "qt_key": "Alt+Y",
-    "nick_tiers": {"on": True, "blue": 300, "orange": 500, "red": 1000},   # цвет ника по стоимости инвентаря, $         # быстрый перевод из буфера — работает и в полноэкранной Dota
+    "nick_tiers": {"on": True, "blue": 300, "orange": 500, "red": 1000, "gold": 3000},   # цвет ника по стоимости инвентаря, $         # быстрый перевод из буфера — работает и в полноэкранной Dota
     "tr_key": "Alt+T",         # мини-переводчик поверх игры
     "tr_lang": "zh-CN",        # на какой язык переводить свой ответ
     "ui_theme": "dark",
@@ -3899,13 +3899,13 @@ class Core:
             for k, v in kw["nick_tiers"].items():
                 if k == "on":
                     t["on"] = bool(v)
-                elif k in ("blue", "orange", "red"):
+                elif k in ("blue", "orange", "red", "gold"):
                     try:
                         t[k] = max(1, min(1_000_000, int(float(v))))
                     except (TypeError, ValueError):
                         raise RuntimeError("порог — число долларов, например 300")
-            if not t["blue"] < t["orange"] < t["red"]:
-                raise RuntimeError("пороги должны расти: синий < оранжевый < красный")
+            if not t["blue"] < t["orange"] < t["red"] < t["gold"]:
+                raise RuntimeError("пороги должны расти: синий < оранжевый < красный < золотой")
             self.cfg["nick_tiers"] = t
         for k, cast in (("ui_theme", str), ("ui_bg", str), ("chat_pause", bool), ("ovl_oneshot", bool), ("tr_lang", str), ("buddy", bool), ("coach_on", bool)):
             if k in kw and kw[k] is not None:
@@ -4903,16 +4903,19 @@ def brand_shortcut(core):
         return
     time.sleep(4)
     d = HERE.replace("'", "''")
+    exe = (sys.executable if getattr(sys, "frozen", False) else "").replace("'", "''")   # скачали готовый exe — сразу сделаем ярлык
     ps = (
         "$ErrorActionPreference='Stop';$sh=New-Object -ComObject WScript.Shell;"
-        f"$dir='{d}';$ico=Join-Path $dir 'checker.ico';"
+        f"$dir='{d}';$ico=Join-Path $dir 'checker.ico';$exe='{exe}';"
         "foreach($d in @([Environment]::GetFolderPath('Desktop'),(Join-Path $env:APPDATA 'Microsoft\\Windows\\Start Menu\\Programs'))){"
         "$old=Join-Path $d 'Dota Companion.lnk';$new=Join-Path $d 'Dota Checker.lnk';$src=$null;"
         "if(Test-Path -LiteralPath $old){$o=$sh.CreateShortcut($old);$t=$o.TargetPath;"
         "if(($o.WorkingDirectory -ieq $dir) -or ($t -and ((Split-Path $t) -ieq $dir))){$src=$o}};"
         "if($src){$s=$sh.CreateShortcut($new);$s.TargetPath=$src.TargetPath;$s.Arguments=$src.Arguments;$s.WorkingDirectory=$src.WorkingDirectory;"
         "$s.IconLocation=$ico+',0';$s.Description='Dota Checker';$s.Save();if(Test-Path -LiteralPath $new){Remove-Item -LiteralPath $old -Force}}"
-        "elseif(Test-Path -LiteralPath $new){$s=$sh.CreateShortcut($new);$s.IconLocation=$ico+',0';$s.Save()}};"
+        "elseif(Test-Path -LiteralPath $new){$s=$sh.CreateShortcut($new);$s.IconLocation=$ico+',0';$s.Save()}"
+        "elseif($exe -and ($d -eq [Environment]::GetFolderPath('Desktop'))){$s=$sh.CreateShortcut($new);$s.TargetPath=$exe;$s.WorkingDirectory=$dir;"
+        "$s.IconLocation=$ico+',0';$s.Description='Dota Checker';$s.Save()}};"
         "try{ie4uinit.exe -show}catch{}"
     )
     try:

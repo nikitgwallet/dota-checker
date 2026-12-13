@@ -42,7 +42,7 @@ const TOKEN="__TOKEN__";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const st=t=>esc(t).replace(/\*{3}([^*]+)\*{3}/g,"<em>$1</em>").replace(/\*{2}([^*]+)\*{2}/g,"<b>$1</b>");
-async function api(name,args={}){const r=await fetch("/api/"+name,{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(args)});
+async function api(name,args={}){let r;for(let i=0;;i++){try{r=await fetch("/api/"+name,{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(args)});break}catch(e){if(i>=2)throw e;await new Promise(z=>setTimeout(z,400*(i+1)))}}
   const j=await r.json();if(!j.ok)throw new Error(j.error||"ошибка");return j.data}
 /* перетаскивание окна родным способом Windows (как за заголовок): работает и с прозрачностью, и при резком движении мыши */
 addEventListener("mousedown",e=>{if(e.button!==0||!e.target.closest(".drag,.dz")||e.target.closest("button,input,textarea,a,select,.sl,.seg,[data-c],[data-play],.chips"))return;natDrag=true;api("win_drag",{w:"qt"}).catch(()=>{})},true);

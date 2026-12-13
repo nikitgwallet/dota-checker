@@ -972,6 +972,8 @@ body.nolg .lg.lgon{backdrop-filter:blur(18px) saturate(1.4)!important}
 /* цвет ника по стоимости инвентаря */
 .nk-blue{color:#6cc0ff!important;font-style:normal}
 .nk-orange{color:#ffae3d!important;font-style:normal;text-shadow:0 0 10px rgba(255,160,40,.25)}
+.nk-gold{font-style:normal;background:linear-gradient(100deg,#ffcf5a 0%,#fff3c4 22%,#ffb324 40%,#ffe9a3 58%,#e8a317 76%,#fff6d6 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 0 8px rgba(255,190,60,.55));animation:goldSh 3.2s linear infinite}@keyframes goldSh{to{background-position:-220% 0}}
+.pc.pc-nk-gold{box-shadow:inset 0 1px 0 var(--glint),0 14px 34px -10px rgba(255,190,60,.75)!important;border-color:rgba(255,200,80,.55)!important}.pc.pc-nk-gold .pv b{color:#ffd76a}
 .nk-red{color:#ff4f4f!important;font-style:normal;text-shadow:0 0 12px rgba(255,60,60,.45)}
 .pc.pc-nk-blue{box-shadow:inset 0 1px 0 var(--glint),0 12px 26px -16px rgba(108,192,255,.55)!important}
 .pc.pc-nk-orange{box-shadow:inset 0 1px 0 var(--glint),0 12px 28px -14px rgba(255,174,61,.6)!important;border-color:rgba(255,174,61,.28)!important}
@@ -987,7 +989,7 @@ body.nolg .lg.lgon{backdrop-filter:blur(18px) saturate(1.4)!important}
 .ntrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:2px 0 12px;font-size:13px;color:var(--ink2)}
 .ntrow label{display:flex;align-items:center;gap:6px}
 .ntrow .field{width:82px;padding:7px 10px!important;text-align:center}
-body.light .nk-blue{color:#1677c8!important}body.light .nk-orange{color:#c46a00!important}body.light .nk-red{color:#d42020!important}
+body.light .nk-blue{color:#1677c8!important}body.light .nk-orange{color:#c46a00!important}body.light .nk-red{color:#d42020!important}body.light .nk-gold{filter:none;background-image:linear-gradient(100deg,#b07800,#e0a000,#8a5c00,#d99a00)}
 .panelnick{color:#ff6b6b;text-shadow:0 0 10px rgba(255,60,60,.55);animation:pnk 2.2s ease-in-out infinite alternate}
 @keyframes pnk{from{color:#ff6b6b;text-shadow:0 0 10px rgba(255,60,60,.55)}to{color:#c42a2a;text-shadow:0 0 3px rgba(120,0,0,.6)}}
 body.light .panelnick{color:#d42a2a}
@@ -1370,8 +1372,8 @@ body.light .srcb{color:#0b5a8a}body.light .srcb.lzt{color:#137a43}
       <section class="sblk" id="s-game"><div class="glass panel">
       <h4>Игра</h4>
       <div class="sfield"><label>Папка Dota (game\dota)</label><input class="field" id="s_path" autocomplete="off"></div>
-      <div class="setrow"><div><b>Цвет ника по стоимости инвентаря</b><span>Сразу видно, у кого дорогой инвентарь: <i class="nk-blue">синий</i>, <i class="nk-orange">оранжевый</i>, <i class="nk-red">красный</i>. Пороги в долларах</span></div><div class="toggle" id="t_nt" onclick="this.classList.toggle('on');tiersSave()"></div></div>
-      <div class="ntrow"><label><i class="nk-blue">синий</i> от $<input class="field" id="nt_blue" inputmode="numeric"></label><label><i class="nk-orange">оранжевый</i> от $<input class="field" id="nt_orange" inputmode="numeric"></label><label><i class="nk-red">красный</i> от $<input class="field" id="nt_red" inputmode="numeric"></label><button class="btn sm" onclick="tiersSave()">Сохранить</button></div>
+      <div class="setrow"><div><b>Цвет ника по стоимости инвентаря</b><span>Сразу видно, у кого дорогой инвентарь: <i class="nk-blue">синий</i>, <i class="nk-orange">оранжевый</i>, <i class="nk-red">красный</i>, <i class="nk-gold">золотой</i> с переливом. Пороги в долларах</span></div><div class="toggle" id="t_nt" onclick="this.classList.toggle('on');tiersSave()"></div></div>
+      <div class="ntrow"><label><i class="nk-blue">синий</i> от $<input class="field" id="nt_blue" inputmode="numeric"></label><label><i class="nk-orange">оранжевый</i> от $<input class="field" id="nt_orange" inputmode="numeric"></label><label><i class="nk-red">красный</i> от $<input class="field" id="nt_red" inputmode="numeric"></label><label><i class="nk-gold">золотой</i> от $<input class="field" id="nt_gold" inputmode="numeric"></label><button class="btn sm" onclick="tiersSave()">Сохранить</button></div>
       <div class="setrow"><div><b>Состав матча по команде status</b><span>Если Steam не отдаёт игроков, нажми в игре клавишу — Dota выведет состав в консоль, а программа сразу покажет ники и команды. Знакомых из «Игроки.txt» узнает по нику и подтянет их ранги и инвентари. Клавиша сработает после перезапуска Dota</span></div>
         <input class="field" id="stkey" value="F8" maxlength="12" style="width:70px;text-align:center"><button class="btn sm" onclick="statusBind()">Повесить на клавишу</button></div>
       <div class="sfield"><label>Мой язык — на него перевожу чужие сообщения</label><div class="langs" id="tlangs"></div></div>
@@ -1434,7 +1436,8 @@ body.light .srcb{color:#0b5a8a}body.light .srcb.lzt{color:#137a43}
 const TOKEN="__TOKEN__";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function api(name,args={}){const r=await fetch("/api/"+name,{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(args)});const j=await r.json();if(!j.ok){if(j.error=="AUTH"&&typeof authShow=="function"&&!$("#auth").classList.contains("on"))fetch("/api/profile",{method:"POST",headers:{"X-Token":TOKEN}}).then(x=>x.json()).then(x=>authShow(x.data)).catch(()=>{});throw new Error(j.error=="AUTH"?"Нужно войти в профиль":(j.error||"ошибка"))}return j.data}
+async function fetchRetry(u,o){for(let i=0;;i++){try{return await fetch(u,o)}catch(e){if(i>=2)throw new Error("Программа не отвечает — подожди пару секунд или перезапусти её");await new Promise(r=>setTimeout(r,500*(i+1)))}}}
+async function api(name,args={}){const r=await fetchRetry("/api/"+name,{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(args)});const j=await r.json();if(!j.ok){if(j.error=="AUTH"&&typeof authShow=="function"&&!$("#auth").classList.contains("on"))fetch("/api/profile",{method:"POST",headers:{"X-Token":TOKEN}}).then(x=>x.json()).then(x=>authShow(x.data)).catch(()=>{});throw new Error(j.error=="AUTH"?"Нужно войти в профиль":(j.error||"ошибка"))}return j.data}
 let tt;$("#toast").onclick=()=>{$("#toast").className="toast";clearTimeout(tt)};
 function toast(t,err){const e=$("#toast");e.innerHTML=`<span class="ti">${err?"!":"✓"}</span><span>${esc(t)}</span>`;e.className="toast on"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>e.className="toast",err?3800:2400)}
 const money=v=>"$"+(v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1568,9 +1571,9 @@ function rankScore(r){const m=String(r||"").match(/^(\S+)(?:\s+(\d))?/);if(!m)re
 function rankName(sc){if(sc==null)return "";const i=Math.min(7,Math.floor((sc-1)/5)),st=Math.round(sc-i*5);return i==7?"Титан":MED[i]+" "+Math.max(1,Math.min(5,st))}
 function teamStat(ps){const rs=ps.map(p=>rankScore(p.rank)).filter(x=>x!=null),ws=ps.map(p=>p.winrate).filter(x=>x!=null);
   const a=[];if(rs.length)a.push("ср. ранг "+rankName(rs.reduce((x,y)=>x+y,0)/rs.length));if(ws.length)a.push("винрейт "+Math.round(ws.reduce((x,y)=>x+y,0)/ws.length)+"%");return a.join(" · ")}
-let TIERS={on:true,blue:300,orange:500,red:1000};
-const tierOf=v=>!TIERS.on||v==null?"":v>=TIERS.red?"nk-red":v>=TIERS.orange?"nk-orange":v>=TIERS.blue?"nk-blue":"";
-const tierTitle=v=>{const t=tierOf(v);return t?` title="Инвентарь ${money(v)} — ${t=="nk-red"?"$"+TIERS.red+"+":t=="nk-orange"?"$"+TIERS.orange+"+":"$"+TIERS.blue+"+"}"`:""};
+let TIERS={on:true,blue:300,orange:500,red:1000,gold:3000};
+const tierOf=v=>!TIERS.on||v==null?"":v>=(TIERS.gold||3000)?"nk-gold":v>=TIERS.red?"nk-red":v>=TIERS.orange?"nk-orange":v>=TIERS.blue?"nk-blue":"";
+const tierTitle=v=>{const t=tierOf(v);return t?` title="Инвентарь ${money(v)} — ${t=="nk-gold"?"$"+TIERS.gold+"+ — легенда":t=="nk-red"?"$"+TIERS.red+"+":t=="nk-orange"?"$"+TIERS.orange+"+":"$"+TIERS.blue+"+"}"`:""};
 const IMG=u=>!u?"":/^https?:/.test(u)?"/img?u="+encodeURIComponent(u):u;
 function favHeroes(p){const f=(p.top_heroes||[]).filter(x=>x.img);return f.length?`<span class="fav">часто играет ${f.map(x=>`<img src="${IMG(x.img)}" title="${esc(x.hero)} · ${x.games} игр, ${x.wr}% побед" alt="${esc(x.hero)}">`).join("")}</span>`:"герой ещё неизвестен"}
 function pcard(p,i){
@@ -1627,7 +1630,7 @@ function renderEmpty(L){
 function renderLobby(L,force){
   lastLobby=L;const key=JSON.stringify(L)+"|"+JSON.stringify(health);if(key==lastLobbyKey&&!force)return;lastLobbyKey=key;
   const ph=PH[L.phase]||PH.unknown,have=!!(L.players&&L.players.length);
-  if(document.body.dataset.ph!==L.phase){phaseFx(L.phase,document.body.dataset.ph);window.BUDDY?.phase(L.phase,document.body.dataset.ph);document.body.dataset.ph=L.phase||"unknown";gameBusy=["searching","ready","match"].includes(L.phase);if(WCV.cx)wSync()}
+  richAlert(L.players||[]);if(document.body.dataset.ph!==L.phase){phaseFx(L.phase,document.body.dataset.ph);window.BUDDY?.phase(L.phase,document.body.dataset.ph);document.body.dataset.ph=L.phase||"unknown";gameBusy=["searching","ready","match"].includes(L.phase);if(WCV.cx)wSync()}
   setTxt($("#livetxt"),chipOf(L));$("#livetxt").parentElement.title=L.note||L.state||"";const dc="dot "+ph.k;if($("#livedot").className!==dc)$("#livedot").className=dc;
   if(!have){lobbyBuilt=false;renderEmpty(L);return}
   if(!lobbyBuilt||!$("#lban")){buildLobby();lobbyBuilt=true}
@@ -2246,8 +2249,8 @@ const LG=(()=>{const NS="http://www.w3.org/2000/svg";let defs=null,n=0;const ite
 function setLG(v){LS.set("lg",!!v);document.body.classList.toggle("nolg",!v);const t=$("#t_lg");if(t)t.classList.toggle("on",!!v)}
 async function statusBind(){try{const r=await api("status_bind",{key:$("#stkey").value.trim()||"F8"});toast(`Готово: ${r.key} в Dota — состав матча. Перезапусти Dota, чтобы клавиша заработала`)}catch(e){toast(e.message,1)}}
 api("prefs").then(p=>{if(p&&p.nick_tiers)TIERS=p.nick_tiers}).catch(()=>{});
-async function tiersSave(){const v=k=>$("#nt_"+k).value;try{const r=await api("prefs",{nick_tiers:{on:$("#t_nt").classList.contains("on"),blue:v("blue"),orange:v("orange"),red:v("red")}});TIERS=r.nick_tiers;toast("Цвета ников сохранены")}catch(e){toast(e.message,1)}}
-function tiersFill(){const t=TIERS;$("#t_nt")?.classList.toggle("on",!!t.on);["blue","orange","red"].forEach(k=>{const i=$("#nt_"+k);if(i&&document.activeElement!==i)i.value=t[k]})}
+async function tiersSave(){const v=k=>$("#nt_"+k).value;try{const r=await api("prefs",{nick_tiers:{on:$("#t_nt").classList.contains("on"),blue:v("blue"),orange:v("orange"),red:v("red"),gold:v("gold")}});TIERS=r.nick_tiers;toast("Цвета ников сохранены")}catch(e){toast(e.message,1)}}
+function tiersFill(){const t=TIERS;$("#t_nt")?.classList.toggle("on",!!t.on);["blue","orange","red","gold"].forEach(k=>{const i=$("#nt_"+k);if(i&&document.activeElement!==i)i.value=t[k]})}
 function lgInit(){setLG(LS.get("lg",true));
   /* стекло только там, где оно что-то преломляет: шапка над прокручиваемой страницей и всплывающие слои */
   LG.add($("#nav"),{blur:1.2});$$(".top .chip").forEach(c=>LG.add(c,{blur:1}));LG.add($("#toast"),{blur:2});
@@ -2256,6 +2259,11 @@ function lgInit(){setLG(LS.get("lg",true));
 if(document.readyState=="loading")addEventListener("DOMContentLoaded",lgInit);else lgInit();
 document.fonts&&document.fonts.ready.then(()=>LG.refresh());
 
+
+/* богатые игроки: один раз за матч сообщаем о красном и золотом нике */
+const RICH=new Set();
+function richAlert(pl){for(const p of pl){if(p.me||p.inv==null)continue;const t=tierOf(p.inv);if(t!="nk-gold"&&t!="nk-red")continue;const k=(p.account_id||p.name)+"|"+t;if(RICH.has(k))continue;RICH.add(k);
+  if(RICH.size>200)RICH.clear();toast(`${t=="nk-gold"?"💎 Легенда":"🔥 Богач"} в лобби: ${p.name} — ${money(p.inv)}${p.team=="Unknown"||!p.team?"":p.team==((pl.find(x=>x.me)||{}).team)?" (твоя команда)":" (соперники)"}`)}}
 /* ================= Dota Checker: живой логотип ================= */
 const LOGOS=[];
 function logoInit(){if(!window.LiquidLogo)return;$$("canvas[data-logo]").forEach(c=>{if(c._lg)return;const l=LiquidLogo(c,{fps:+c.dataset.fps||30});if(l){c._lg=l;LOGOS.push(l)}})}
