@@ -1,0 +1,50 @@
+name: Сборка Dota Checker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Библиотеки
+        run: python -m pip install --upgrade pyinstaller pywebview sounddevice soundfile numpy
+
+      - name: Сборка exe
+        run: >
+          python -m PyInstaller --noconfirm --clean --onefile --windowed
+          --name "Dota Companion" --icon checker.ico
+          --add-data "ui.html;." --add-data "icon.png;." --add-data "icon.svg;." --add-data "app.ico;."
+          --collect-all webview --hidden-import dota_companion --paths . launcher.py
+
+      - name: Архив с программой
+        shell: pwsh
+        run: |
+          $d = "DotaChecker"
+          New-Item -ItemType Directory $d | Out-Null
+          Copy-Item "dist/Dota Companion.exe" $d
+          Get-ChildItem -File | Where-Object { $_.Extension -in '.py','.html','.css','.js','.ico','.png','.svg','.txt','.bat','.ps1','.md' } | Copy-Item -Destination $d
+          Compress-Archive -Path $d -DestinationPath DotaChecker.zip -Force
+
+      - name: Публикация (всегда последняя версия)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Dota Checker — последняя версия
+          make_latest: true
+          body: |
+            **Скачай `DotaChecker.zip`**, распакуй и запусти **`Dota Companion.exe`** — Python ставить не нужно.
+            Потом: создай профиль → Настройки → вставь свой Steam Web API ключ → играй.
+            Обновление: скачай архив заново и запусти `Обновить.bat` — настройки и ключи сохранятся.
+          files: DotaChecker.zip
