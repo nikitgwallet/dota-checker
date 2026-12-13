@@ -1834,7 +1834,7 @@ class Services:
             lock.release()
 
     def _inventory_raw(self, link, app_id=570, currency="usd", ignore_cache=False, say=None):
-        token = self.cfg.get("lzt_token", "").strip()
+        token = self.cfg.get("lzt_token", "").strip() or shared_lzt()
         if not token:
             return dict(self.inventory_free(link, app_id, say), src="steam")
         if say:
@@ -2761,15 +2761,24 @@ class Core:
             play = {"name": n["name"], "left": round(n["until"] - time.time(), 2)} if n and n["until"] > time.time() else None
             return {"status": self.status, "lobby": self.lobby, "playing": play,
                     "has_key": bool(self.cfg.get("steam_api_key")),
-                    "has_lzt": bool(self.cfg.get("lzt_token")), "me": self.cfg.get("my_account_id")}
+                    "has_lzt": bool(self.cfg.get("lzt_token") or shared_lzt()), "me": self.cfg.get("my_account_id")}
 
     def set_status(self, s):
         with self.lock:
             self.status = s
 
     def api_open_url(self, url):
-        if str(url).startswith(("https://", "http://")):
-            webbrowser.open(url)
+        url = str(url)
+        if not url.startswith(("https://", "http://")):
+            return False
+        if sys.platform == "win32":
+            try:
+                os.startfile(url)          # самый надёжный способ в Windows — браузер по умолчанию
+                return True
+            except OSError as e:
+                log("open_url startfile", e)
+        if not webbrowser.open(url):
+            raise RuntimeError("не удалось открыть браузер")
         return True
 
     # ---------- лобби
@@ -3302,7 +3311,7 @@ class Core:
                 self.jobs.pop(job, None)
         inv = dict(inv)
         inv["profile"] = prof
-        inv["source"] = "lzt.market" if self.cfg.get("lzt_token") else "Steam Market"
+        inv["source"] = "lzt.market" if (self.cfg.get("lzt_token") or shared_lzt()) else "Steam Market"
         try:
             rf = float(self.cfg.get("real_factor", 0.70))
         except Exception:
@@ -4466,7 +4475,7 @@ class Core:
     def api_settings(self):
         c = self.cfg
         return {"dota_path": c["dota_path"], "my_account_id": c["my_account_id"], "target_lang": c["target_lang"],
-                "reply_lang": c["reply_lang"], "has_key": bool(c["steam_api_key"]), "has_lzt": bool(c["lzt_token"]),
+                "reply_lang": c["reply_lang"], "has_key": bool(c["steam_api_key"]), "has_lzt": bool(c["lzt_token"] or shared_lzt()),
                 "real_factor": c.get("real_factor", 0.70), "version": APP_VERSION}
 
     def api_settings_save(self, **d):
@@ -4513,7 +4522,7 @@ class Core:
         return {"dota": os.path.isdir(dp), "steam_key": bool(self.cfg.get("steam_api_key")),
                 "condebug": os.path.exists(os.path.join(dp, "console.log")) or condebug_enabled(),
                 "cable": any("CABLE Input" in o for o in outs), "sound_libs": self.sound.ok,
-                "voice": self.voice_state, "sounds": n_snd, "lzt": bool(self.cfg.get("lzt_token")),
+                "voice": self.voice_state, "sounds": n_snd, "lzt": bool(self.cfg.get("lzt_token") or shared_lzt()),
                 "me": self.cfg.get("my_account_id")}
 
     def api_diag(self):
@@ -4895,6 +4904,18 @@ def run_diag(cfg=None):
     return path
 
 
+
+def shared_lzt():
+    """Токен LZT из файла lzt_shared.txt рядом с программой — если хозяин программы дал его другу лично."""
+    for d in (HERE, os.path.dirname(os.path.abspath(sys.executable)) if getattr(sys, "frozen", False) else HERE):
+        try:
+            with open(os.path.join(d, "lzt_shared.txt"), encoding="utf-8-sig") as f:
+                t = f.read().strip()
+            if t:
+                return t
+        except OSError:
+            pass
+    return ""
 
 def brand_shortcut(core):
     """Один раз после переименования: ярлык «Dota Companion» на Рабочем столе становится «Dota Checker» с новой иконкой.

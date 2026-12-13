@@ -1363,8 +1363,8 @@ body.light .srcb{color:#0b5a8a}body.light .srcb.lzt{color:#137a43}
   <div class="checks" id="checks2" style="margin:0 0 22px"></div></section>
       <section class="sblk" id="s-keys"><div class="glass panel">
       <h4>Ключи и цены</h4>
-      <div class="sfield"><label>Steam Web API ключ — для лобби</label><div class="row"><input class="field" type="password" id="s_key" style="flex:1" autocomplete="off"><button class="btn sm" onclick="api('open_url',{url:'https://steamcommunity.com/dev/apikey'})">Получить</button></div></div>
-      <div class="sfield"><label>LZT токен — необязательно (без него цены бесплатно из Steam)</label><div class="row"><input class="field" type="password" id="s_lzt" style="flex:1" autocomplete="off"><button class="btn sm" onclick="api('open_url',{url:'https://lzt.market/account/api'})">Получить</button></div></div>
+      <div class="sfield"><label>Steam Web API ключ — для лобби</label><div class="row"><input class="field" type="password" id="s_key" style="flex:1" autocomplete="off"><button class="btn sm" onclick="openUrl('https://steamcommunity.com/dev/apikey')">Получить</button></div></div>
+      <div class="sfield"><label>LZT токен — необязательно (без него цены бесплатно из Steam)</label><div class="row"><input class="field" type="password" id="s_lzt" style="flex:1" autocomplete="off"><button class="btn sm" onclick="openUrl('https://lzt.market/account/api')">Получить</button></div></div>
       <div class="sfield"><label>Мой Steam ID</label><input class="field" id="s_acc" autocomplete="off"></div>
       <div class="sfield"><label>Реальная цена, % от прайса (по умолчанию 70)</label><input class="field" id="s_rf" type="number" min="10" max="100"></div>
       <button class="btn pri" onclick="saveSettings()">Сохранить</button>
@@ -1492,7 +1492,7 @@ const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 const reduced=false;
 const mk=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild};
 async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}}
-function openUrl(u){if(u)api("open_url",{url:u}).catch(()=>{})}
+function openUrl(u){if(!u)return;api("open_url",{url:u}).then(()=>toast("Открываю в браузере…")).catch(()=>{try{navigator.clipboard.writeText(u)}catch(e){}toast("Браузер не открылся — ссылка скопирована, вставь её в браузер: "+u,1)})}
 
 /* числа плавно «набегают» */
 function countTo(el,to,dur=750){if(!el)return;const from=+el.dataset.v||0;el.dataset.v=to;if(reduced||from===to){el.textContent=money(to);return}
@@ -2042,7 +2042,7 @@ function aiDraw(){const a=AIX;if(!a)return;const P=a.presets;
 async function aiLoad(){try{AIX=await api("ai_state");aiDraw()}catch(e){}}
 $("#aiprov").onclick=async e=>{const b=e.target.closest("button");if(!b)return;try{AIX=await api("ai_save",{provider:b.dataset.p});$("#ai_models").innerHTML="";aiDraw();aiStatus();$("#ai_res").textContent="";
   if(b.dataset.p=="lmstudio")aiModels()}catch(x){toast(x.message,1)}};
-$("#ai_getkey").onclick=()=>{const u=AIX?.presets[AIX.provider]?.url;if(u)api("open_url",{url:u}).catch(()=>window.open(u))};
+$("#ai_getkey").onclick=()=>openUrl(AIX?.presets[AIX.provider]?.url);
 async function aiModels(){const r=$("#ai_res");r.textContent="Загружаю модели…";try{const m=await api("ai_models");
   $("#ai_models").innerHTML=m.models.map(x=>`<option value="${esc(x)}">`).join("");$("#ai_model").placeholder=m.pick?"пусто — возьму "+m.pick:"пусто — выберу сам";if(m.vpick)$("#ai_vmodel").placeholder="пусто — возьму "+m.vpick;
   r.textContent=m.models.length?`Моделей: ${m.models.length} — начни печатать название в поле`:"Моделей нет — в LM Studio загрузи модель"}
