@@ -1304,10 +1304,10 @@ body.luxhud .lxhud{display:block}
 .trhr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .trsp button{padding:7px 13px!important;font-size:13px!important}
 .trvw{display:none}
-#p-chat[data-trs=chat] #trv-chat,#p-chat[data-trs=compact] #trv-compact,#p-chat[data-trs=duo] #trv-duo,#p-chat[data-trs=book] #trv-book{display:block}
+#p-chat[data-trs=chat] #trv-chat,#p-chat[data-trs=assist] #trv-assist,#p-chat[data-trs=compact] #trv-compact,#p-chat[data-trs=duo] #trv-duo,#p-chat[data-trs=book] #trv-book{display:block}
 #p-chat:not([data-trs=classic]) .trx{display:none}
-#p-chat[data-trs=chat] #pbk,#p-chat[data-trs=compact] #pbk{display:none}
-.trtone{flex:none}.trtone button{padding:6px 11px!important;font-size:12.5px!important}
+#p-chat[data-trs=chat] #pbk,#p-chat[data-trs=compact] #pbk,#p-chat[data-trs=assist] #pbk{display:none}
+
 /* --- Чат --- */
 .chat{display:flex;flex-direction:column;height:calc(100vh - 250px);min-height:460px;padding:0!important;overflow:hidden}
 .chhd{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--edge)}
@@ -1339,6 +1339,13 @@ body.luxhud .lxhud{display:block}
 .chin textarea{flex:1;resize:none;max-height:140px;padding:12px 16px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid var(--edge);font:15px/1.4 var(--txt),var(--cjk);color:var(--fg)}
 .chin textarea:focus{border-color:rgba(var(--acc),.6)}
 .chin .btn{height:46px}
+
+/* помощник */
+.asx .b1.as{font:500 14.5px/1.55 var(--txt)!important}.asx .b1.as code{font:600 12.5px var(--ui);padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.08)}
+.asx .cm{max-width:80%}.asx .cm.in .bb{cursor:default}
+.asdone{display:block;margin-top:8px;font-size:12px;color:var(--green)}
+.asm{font-size:11.5px;color:var(--dim);white-space:nowrap}
+.chin .mic{height:46px;width:46px;padding:0!important;display:grid;place-items:center;flex:none}
 /* --- Компакт --- */
 .cmp{padding:26px 28px!important;max-width:980px;margin:0 auto}
 .cmrow{display:flex;gap:12px;align-items:center}
@@ -1409,6 +1416,40 @@ body.lux .glass:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,calc(.08 + .14*v
 body.lux .pc:hover,body.lux .ck:hover,body.lux .bind:hover{box-shadow:0 0 calc(40px*var(--glow)) calc(-12px*var(--glow)) rgba(var(--acc),calc(.6*var(--glow))),0 30px 60px -30px #000!important;border-color:rgba(var(--acc),.45)!important}
 /* плавающая панель HUD: на узком окне — только часы */
 @media (max-width:1700px){.lxhud .lxq,.lxhud .lxcap{display:none!important}.lxhud{width:auto!important;padding:12px 18px!important}.lxhud .lxclk{font-size:24px!important}}
+
+/* ===== исправления: часы/дата/погода, свечение и плотность в «Акриле» и светлой теме ===== */
+.hclk{gap:10px;align-items:center}
+.hclk .sktm b{font-weight:800}.hclk .sktm i{font-style:normal;font-size:11px;color:var(--muted);margin-left:1px}
+.hclk .skdt{font:600 12px var(--ui);color:var(--muted);letter-spacing:0}
+.hclk .skwx{display:inline-flex;align-items:center;gap:4px;font:700 13px var(--ui);padding-left:10px;border-left:1px solid var(--edge)}
+.hclk .skwx svg{width:16px;height:16px}
+.lxhud .lxclk{font-variant-numeric:tabular-nums}
+/* свечение в «Акриле» */
+body:not(.lux) #nav .pill{box-shadow:0 0 calc(30px*var(--glow)) calc(-4px*var(--glow)) rgba(var(--acc),calc(.75*var(--glow))),0 2px 10px rgba(0,0,0,.3)!important}
+body:not(.lux) .btn.pri,body:not(.lux) .seg button.on,body:not(.lux) .langs button.on{box-shadow:0 0 calc(28px*var(--glow)) calc(-6px*var(--glow)) rgba(var(--acc),calc(.85*var(--glow)))!important}
+body:not(.lux) .glass,body:not(.lux) .card.pc,body:not(.lux) .ck,body:not(.lux) .pad,body:not(.lux) .bind,body:not(.lux) .panel{
+  box-shadow:inset 0 1px 0 var(--glint),0 0 calc(60px*var(--glow)) calc(-26px*var(--glow)) rgba(var(--acc),calc(.4*var(--glow))),var(--sh)!important}
+body:not(.lux) .hero h1{text-shadow:0 0 calc(40px*var(--glow)) rgba(var(--acc),calc(.35*var(--glow)))}
+body.sk-accent:not(.lux) #nav .pill{background:linear-gradient(180deg,#fff,rgba(var(--acc),.55))!important}
+/* плотность панелей в светлой теме */
+body.light{--acr:rgba(255,255,255,calc(.3 + .6*var(--glass)));--acr2:rgba(255,255,255,calc(.42 + .52*var(--glass)))}
+body.light .glass{background:linear-gradient(180deg,rgba(255,255,255,calc(.3 + .6*var(--glass))),rgba(246,248,252,calc(.28 + .6*var(--glass))))!important}
+body.light .card.pc,body.light .ck,body.light .pad,body.light .bind,body.light .panel,body.light .lban{background:rgba(255,255,255,calc(.3 + .6*var(--glass)))!important}
+body.light .toast,body.light .toast.err{background:rgba(255,255,255,.97)!important;color:#14151a!important;border-color:rgba(0,0,0,.12)!important}
+body.light .toast span{color:#14151a!important}
+/* карточки выбора оформления: в «Акриле» — в цветах темы, «Люкс» показан маленьким превью */
+body:not(.lux) .lxpick button{background:var(--acr)!important;color:var(--fg)!important;position:relative;overflow:hidden}
+body:not(.lux) .lxpick button[data-v="1"]::after,body:not(.lux) .lxpick button[data-v="2"]::after{content:"";position:absolute;right:12px;top:12px;width:34px;height:20px;border-radius:99px;
+  background:#050506;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 0 12px -2px rgba(255,255,255,.5)}
+body:not(.lux) .lxpick button.on{border-color:rgb(var(--acc))!important;box-shadow:0 0 0 1px rgb(var(--acc)),0 0 calc(24px*var(--glow)) calc(-6px*var(--glow)) rgba(var(--acc),.8)!important}
+.skacc button[data-v=auto]{background:conic-gradient(#fff 0 25%,#7cd3ff 0 50%,#fff 0 75%,#7cd3ff 0)!important}
+/* мета: заголовки колонок в одну строку */
+.mts{white-space:nowrap}
+/* подсказка на странице биндов читается на любом фоне */
+body.light #p-binds>p.muted{display:inline-block;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.8);color:#3d4150!important}
+
+body.light .pc.pc-nk-gold .pv b{color:#a86f00}body.light .pc.pc-nk-orange .pv b{color:#c46a00}body.light .pc.pc-nk-blue .pv b{color:#1677c8}body.light .pc.pc-nk-red .pv b{color:#d42020}
+@media (max-width:1700px){body.sk-clock .lxhud{display:none!important}}
 /* защита от «уехавшей» вёрстки: ничего не прокручивается вбок, шапка ужимается, а не выезжает за край */
 main{overflow-x:hidden!important}
 .top>.brand{flex-shrink:0}.top #nav{min-width:0;flex-shrink:1}.top .live{flex-shrink:0}
@@ -1419,7 +1460,7 @@ body:not(.light):not(.lux){--acr:rgba(23,26,36,calc(.3 + .6*var(--glass)));--acr
 body.lux .glass,body.lux .card.pc,body.lux .ck,body.lux .pad,body.lux .bind,body.lux .panel,body.lux .lban,body.lux .mb,body.lux .mtl,body.lux .askb{
   background:linear-gradient(180deg,rgba(24,24,28,calc(.3 + .6*var(--glass))),rgba(8,8,10,calc(.36 + .58*var(--glass))))!important}
 /* акцент в «Акриле» */
-body.sk-accent:not(.lux):not(.light){--ice:rgb(var(--acc))}
+body.sk-accent:not(.lux){--ice:rgb(var(--acc))}
 /* «Люкс»: свечение как в рекламе — мягкий ореол по контуру, блик по верхней кромке */
 body.lux .glass,body.lux .card.pc,body.lux .ck,body.lux .pad,body.lux .bind,body.lux .panel,body.lux .lban{
   box-shadow:inset 0 1px 0 rgba(255,255,255,calc(.06 + .12*var(--glow))),0 0 0 1px rgba(var(--acc),calc(.04 + .08*var(--glow))),
@@ -1609,30 +1650,36 @@ body.light nav .pill{box-shadow:0 6px 18px -6px rgba(20,30,60,.45)!important}
 <!-- ПЕРЕВОДЧИК -->
 <section class="page" id="p-chat">
   <div class="hero"><div><h1>Переводчик</h1><p>Пиши по-русски — получишь фразу как у китайского игрока. Не понял сообщение — вставь, переведу</p></div>
-    <div class="trhr"><div class="seg trsp" id="trsp" title="Вид переводчика — выбери, как удобнее"><button data-v="classic">Классика</button><button data-v="chat">Чат</button><button data-v="compact">Компакт</button><button data-v="duo">Две колонки</button><button data-v="book">Разговорник</button></div>
+    <div class="trhr"><div class="seg trsp" id="trsp" title="Вид переводчика — выбери, как удобнее"><button data-v="classic">Классика</button><button data-v="chat">Чат</button><button data-v="compact">Компакт</button><button data-v="duo">Две колонки</button><button data-v="book">Разговорник</button><button data-v="assist">Помощник</button></div>
     <button class="aichip" id="aichip" onclick="goSettings('s-ai')" title="Настроить нейросеть"><i></i><span id="aichipt">Обычный перевод</span></button></div></div>
   <div class="trvw" id="trv-chat"><div class="glass chat">
-    <div class="chhd"><div><b>Чат с переводом</b><span>Твои сообщения — справа по-китайски, чужие — слева по-русски. Язык определяю сам</span></div><div class="seg trtone"></div><button class="btn sm" onclick="chClear()">Очистить</button></div>
+    <div class="chhd"><div><b>Чат с переводом</b><span>Твои сообщения — справа по-китайски, чужие — слева по-русски. Язык определяю сам</span></div><button class="btn sm" onclick="chClear()">Очистить</button></div>
     <div class="chlog" id="chlog"></div>
     <div class="chpb scrollx" id="chpb"></div>
     <form class="chin" id="chin"><textarea id="chq" rows="1" spellcheck="false" placeholder="Пиши по-русски — отвечу по-китайски и скопирую. Вставь китайский — переведу"></textarea><button class="btn pri">Отправить</button></form>
   </div></div>
   <div class="trvw" id="trv-compact"><div class="glass cmp">
-    <div class="cmrow"><input id="cmq" autocomplete="off" spellcheck="false" placeholder="Пиши и жми Enter — перевод сразу в буфере (↑ — прошлые)"><div class="seg trtone"></div></div>
+    <div class="cmrow"><input id="cmq" autocomplete="off" spellcheck="false" placeholder="Пиши и жми Enter — перевод сразу в буфере (↑ — прошлые)"></div>
     <div class="cmout" id="cmout"><span class="ph">Перевод появится здесь и сразу окажется в буфере</span></div>
     <div class="cmchips" id="cmchips"></div>
     <div class="cmrec" id="cmrec"></div>
   </div></div>
   <div class="trvw" id="trv-duo"><div class="duo">
     <div class="glass dcol"><h4>Мне написали</h4><textarea id="duin" class="trta" spellcheck="false" placeholder="Вставь китайское сообщение — переведу сразу"></textarea><div class="dres" id="duinr"><span class="ph">Здесь будет перевод на русский</span></div><div class="dqr" id="duqr"></div></div>
-    <div class="glass dcol"><h4>Я отвечаю</h4><div class="seg trtone"></div><textarea id="duout" class="trta" spellcheck="false" placeholder="Пиши ответ по-русски · Enter — перевести и скопировать"></textarea><div class="dres" id="duoutr"><span class="ph">Здесь будет ответ по-китайски</span></div></div>
+    <div class="glass dcol"><h4>Я отвечаю</h4><textarea id="duout" class="trta" spellcheck="false" placeholder="Пиши ответ по-русски · Enter — перевести и скопировать"></textarea><div class="dres" id="duoutr"><span class="ph">Здесь будет ответ по-китайски</span></div></div>
     <div class="dside" id="dside"></div>
   </div></div>
   <div class="trvw" id="trv-book"></div>
+  <div class="trvw" id="trv-assist"><div class="glass chat asx">
+    <div class="chhd"><div><b>Помощник</b><span>Нейросеть, которая знает всю программу: спроси, где что включить, или попроси сделать — включит сама</span></div><span class="asm" id="asm"></span><button class="btn sm" onclick="asClear()">Новый чат</button></div>
+    <div class="chlog" id="aslog"></div>
+    <div class="chpb scrollx" id="asq"><button type="button">Включи Люкс + HUD</button><button type="button">Как поменять клавишу оверлея лобби?</button><button type="button">Добавь в разговорник «иду на помощь»</button><button type="button">Включи часы с датой и погодой</button><button type="button">Что умеет программа?</button></div>
+    <form class="chin" id="asin"><button type="button" class="btn mic" id="asmic" title="Сказать голосом — системная диктовка Windows (Win+H)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><textarea id="asq2" rows="1" spellcheck="false" placeholder="Спроси что угодно про программу или скажи, что сделать…"></textarea><button class="btn pri">Отправить</button></form>
+  </div></div>
   <div class="trx">
     <div class="glass trc">
       <div class="trtop">
-        <div class="seg" id="trmode"><button data-v="reply" class="on">Ответить</button><button data-v="read">Понять</button></div><div class="seg trtone"></div>
+        <div class="seg" id="trmode"><button data-v="reply" class="on">Ответить</button><button data-v="read">Понять</button></div>
         <div class="langs scrollx" id="rlangs"></div>
         <span class="muted small" id="rlabel" style="display:none"></span>
       </div>
@@ -1736,7 +1783,8 @@ body.light nav .pill{box-shadow:0 6px 18px -6px rgba(20,30,60,.45)!important}
           <div><label>Скругления</label><div class="seg" id="skrad"><button data-v="sharp">Строгие</button><button data-v="soft">Мягкие</button><button data-v="round">Круглые</button></div></div>
           <div><label>Заголовки</label><div class="seg" id="skfont"><button data-v="thin">Тонкие</button><button data-v="regular">Жирные</button><button data-v="wide">Широкие</button></div></div>
           <div class="full"><label>Показывать</label><div class="sktg" id="sktg">
-            <button data-k="clock">Часы во всех окнах</button><button data-k="sec">Секунды</button><button data-k="grid">Точечная сетка</button><button data-k="round">Круглые углы у окон поверх игры</button><button data-k="hudbar">HUD: панель матча</button><button data-k="hudfloat">HUD: плавающая панель</button></div></div>
+            <button data-k="clock">Часы во всех окнах</button><button data-k="sec">Секунды</button><button data-k="date">Дата</button><button data-k="weather">Погода</button><button data-k="grid">Точечная сетка</button><button data-k="round">Круглые углы у окон поверх игры</button><button data-k="hudbar">HUD: панель матча</button><button data-k="hudfloat">HUD: плавающая панель</button></div></div>
+          <div class="full skwxrow" id="skwxrow"><label>Погода — город (оставь пустым, чтобы показывать погоду своего места, если оно задано)</label><form class="row" id="skwxf" style="gap:8px"><input class="field" id="skwxc" placeholder="Например: Москва" autocomplete="off" spellcheck="false" style="max-width:300px"><button class="btn sm">Сохранить</button><span class="muted small" id="skwxs"></span></form></div>
           <div class="full"><button class="btn sm skreset" onclick="skReset()">Сбросить свой стиль</button></div>
         </div></div>
       <div class="setrow"><div><b>Анимация фона</b><span>Переливы «Авроры» или рябь на «Небе». Если слабый ПК — выключи</span></div><div class="toggle" id="t_wind" onclick="setWind(!windOn)"></div></div>
@@ -2263,7 +2311,7 @@ $("#trpaste").onclick=async()=>{try{const r=await api("clip_image");const b=awai
  box.addEventListener("drop",e=>{const f=[...e.dataTransfer.files].find(f=>f.type.startsWith("image/"));if(f){e.preventDefault();trImage(f)}})}
 async function trRun(commit){const t=$("#trin").value.trim();if(!t){trSeq++;trLast=null;trEmpty();return}
   const my=++trSeq,lang=targetLang(),out=$("#trout");out.classList.add("busy");
-  try{const r=await api("translate",{text:t,lang,tone:trMode=="reply"?TONE:""});if(my!=trSeq)return;
+  try{const r=await api("translate",{text:t,lang});if(my!=trSeq)return;
     trLast={text:t,tr:r.tr,lang,src:r.src,mode:trMode};trShow(r,lang);
     if(trMode=="read"&&r.src&&r.src!="?"&&r.src!=lang){lastForeign=r.src;LS.set("lastForeign",r.src);langHint()}
     if(commit){await copyText(r.tr);pushHist(trLast);toast(trMode=="reply"?"Скопировано · в Dota: Ctrl+V":"Перевод скопирован")}}
@@ -2670,19 +2718,51 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.shiftKey&&e.code=="KeyL"
 
 /* ================= ПЕРЕВОДЧИК: пять видов ================= */
 const isZh=t=>/[一-鿿]/.test(t||"");
-let TRS="classic",TONE=LS.get("trTone","");
-const TONES=[["","Обычно"],["polite","Вежливо"],["rude","Дерзко"],["short","Коротко"],["fun","Смешно"]];
-$$(".trtone").forEach(el=>{el.innerHTML=TONES.map(([v,n])=>`<button type="button" data-v="${v}" class="${v==TONE?"on":""}" title="Тон твоего ответа на китайском">${n}</button>`).join("")});
-document.addEventListener("click",e=>{const b=e.target.closest(".trtone button");if(!b)return;TONE=b.dataset.v;LS.set("trTone",TONE);$$(".trtone button").forEach(x=>x.classList.toggle("on",x.dataset.v==TONE))});
-async function trAuto(text){const read=isZh(text);const r=await api("translate",{text,lang:read?myLang:"zh-CN",tone:read?"":TONE});
+let TRS="classic";
+async function trAuto(text){const read=isZh(text);const r=await api("translate",{text,lang:read?myLang:"zh-CN"});
   const ru=read?(r.mean&&isZh(r.main)?r.mean:(r.main||r.tr)):text,zh=read?text:(r.tr||r.main);
   return {read,r,ru,zh,mean:r.mean||"",vars:(r.variants||[]).map(v=>({t:v.text.replace(/\*/g,""),m:v.mean}))}}
-function trStyleSet(v,save){if(!["classic","chat","compact","duo","book"].includes(v))v="classic";TRS=v;const pg=$("#p-chat");pg.dataset.trs=v;
+function trStyleSet(v,save){if(!["classic","chat","compact","duo","book","assist"].includes(v))v="classic";TRS=v;const pg=$("#p-chat");pg.dataset.trs=v;
   $$("#trsp button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
   const pbk=$("#pbk");if(v=="duo")$("#dside").appendChild(pbk);else if(v=="book")$("#trv-book").appendChild(pbk);else pg.appendChild(pbk);
-  if(v=="chat"){chDraw();chChips();setTimeout(()=>$("#chq").focus(),60)}if(v=="compact"){cmDraw();setTimeout(()=>$("#cmq").focus(),60)}if(v=="duo")duQR();
+  if(v=="chat"){chDraw();chChips();setTimeout(()=>$("#chq").focus(),60)}if(v=="compact"){cmDraw();setTimeout(()=>$("#cmq").focus(),60)}if(v=="duo")duQR();if(v=="assist"){asDraw();setTimeout(()=>$("#asq2").focus(),60)}
   if(save)api("prefs",{tr_style:v}).then(()=>toast("Вид переводчика сохранён")).catch(e=>toast(e.message,1))}
 segPicker($("#trsp"),v=>trStyleSet(v,true));
+/* --- Помощник: чат с нейросетью, которая знает программу и может её настраивать --- */
+let AS=LS.get("asChat",[]),asBusy=false;
+const asSave=()=>LS.set("asChat",AS.slice(-40));
+const asMd=t=>esc(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\n/g,"<br>");
+function asDraw(){const l=$("#aslog");l.innerHTML=(AS.length?AS.map(m=>m.role=="user"?`<div class="cm out"><div class="bb"><span class="b1 as">${esc(m.content)}</span></div></div>`
+    :`<div class="cm in"><div class="bb"><span class="b1 as">${asMd(m.content)}</span>${m.done&&m.done.length?`<span class="asdone">${m.done.map(esc).join(" · ")}</span>`:""}</div></div>`).join("")
+    :'<div class="che">Спроси, как что работает, или попроси: «включи Люкс», «поставь золотой акцент», «добавь в разговорник “иду”», «открой оверлей лобби». Можно голосом — кнопка микрофона.</div>')
+    +(asBusy?'<div class="cm in pend"><div class="bb"><span class="dots"><i></i><i></i><i></i></span></div></div>':"");l.scrollTop=l.scrollHeight}
+async function asDo(a){const v=a.v;switch(a.do){
+  case "page":{const k={lobby:1,matches:2,meta:3,inv:4,chat:5,sound:6,binds:7,settings:8}[v];if(k){const el=$$("#nav a")[k-1];el&&el.click();return "открыл вкладку"}break}
+  case "lux":applyLux(+v||0,true);return ["Акрил","Люкс","Люкс + HUD"][+v||0];
+  case "theme":setTheme(v=="light"?"light":"dark");return v=="light"?"светлая тема":"тёмная тема";
+  case "bg":setBg(v=="photo"?"photo":"aurora");return "фон";
+  case "skin":if(v&&typeof v=="object"){skSet(v,true);return "свой стиль обновлён"}break;
+  case "tr_style":trStyleSet(v,true);return "вид переводчика";
+  case "lobby_overlay":await api("lobovl_toggle");return "оверлей лобби";
+  case "soundpad":await api("overlay_toggle");return "саундпад";
+  case "translator":await api("tr_toggle");return "окно перевода";
+  case "pb_add":PB=(await api("pb",{add:String(v)})).items;pbDraw(true);return "в разговорнике: "+(PB[0]?.zh||"");
+  case "phrase_add":{const r=await api("phrases",{add:String(v)});PHR=r.items;try{drawQuick()}catch(e){}return "быстрая фраза добавлена"}
+  case "copy":await copyText(String(v));return "скопировано";
+  case "weather_city":await api("weather_city",{city:String(v)});DCSkin.weather();return "город для погоды";}
+  return null}
+async function asSend(text){text=(text||"").trim();if(!text||asBusy)return;AS.push({role:"user",content:text});asBusy=true;asDraw();
+  try{const r=await api("assist",{messages:AS.map(m=>({role:m.role,content:m.content}))});const done=[];
+    for(const a of r.actions||[]){try{const d=await asDo(a);if(d)done.push("✓ "+d)}catch(e){done.push("✕ "+e.message)}}
+    AS.push({role:"assistant",content:r.text||(done.length?"Готово.":"…"),done});$("#asm").textContent=(r.model||"").split("/").pop()+" · "+(r.ms/1000).toFixed(1)+" с"}
+  catch(e){AS.push({role:"assistant",content:"Не получилось: "+e.message})}
+  asBusy=false;asSave();asDraw()}
+function asClear(){AS=[];asSave();asDraw()}
+$("#asin").onsubmit=e=>{e.preventDefault();const q=$("#asq2");const v=q.value;q.value="";q.style.height="";asSend(v)};
+$("#asq2").addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();$("#asin").requestSubmit()}});
+$("#asq2").addEventListener("input",e=>{const t=e.target;t.style.height="";t.style.height=Math.min(140,t.scrollHeight)+"px"});
+$("#asq").onclick=e=>{const b=e.target.closest("button");if(b)asSend(b.textContent)};
+$("#asmic").onclick=async()=>{$("#asq2").focus();try{await api("dictate");toast("Говори — Windows запишет текст в поле. Потом Enter")}catch(e){toast(e.message,1)}};
 /* --- Чат --- */
 let CH=LS.get("trchat",[]);
 const chSave=()=>LS.set("trchat",CH.slice(-80));
@@ -2744,7 +2824,7 @@ $("#trv-duo").addEventListener("click",async e=>{const q=e.target.closest(".dqr 
 function unshift(){for(const el of [document.documentElement,document.body,$("main"),$(".top")])if(el&&el.scrollLeft)el.scrollLeft=0}
 addEventListener("resize",()=>{unshift();setTimeout(unshift,200)});setInterval(unshift,1000);
 /* ================= Свой стиль ================= */
-function skDraw(){const c=Object.assign({},DCSkin.DEF,SKIN);
+function skDraw(){const c=Object.assign({},DCSkin.DEF,SKIN);$("#skwxrow").style.display=c.weather?"":"none";if(c.weather&&!skDraw.wx){skDraw.wx=1;skWxInfo()}
   $$("#skacc button").forEach(b=>b.classList.toggle("on",b.dataset.v==c.accent));
   $("#skglow").value=c.glow;$("#skglowv").textContent=c.glow+"%";$("#skglass").value=c.glass;$("#skglassv").textContent=c.glass+"%";
   $$("#skrad button").forEach(b=>b.classList.toggle("on",b.dataset.v==c.radius));$$("#skfont button").forEach(b=>b.classList.toggle("on",b.dataset.v==c.font));
@@ -2758,6 +2838,9 @@ $("#skglow").oninput=e=>skSet({glow:+e.target.value},true);$("#skglass").oninput
 $("#skrad").onclick=e=>{const b=e.target.closest("button");if(b)skSet({radius:b.dataset.v})};
 $("#skfont").onclick=e=>{const b=e.target.closest("button");if(b)skSet({font:b.dataset.v})};
 $("#sktg").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;skSet({[k]:!Object.assign({},DCSkin.DEF,SKIN)[k]})};
+
+async function skWxInfo(){try{const i=await api("weather_info");$("#skwxc").value=i.city||"";$("#skwxs").textContent=i.city?"":i.has_place?"показываю погоду своего места":"город не задан"}catch(e){}}
+$("#skwxf").onsubmit=async e=>{e.preventDefault();try{const r=await api("weather_city",{city:$("#skwxc").value});toast(r.city?"Погода: "+r.city:"Погода: своё место");skWxInfo();DCSkin.weather()}catch(x){toast(x.message,1)}};
 /* готовые значения прозрачности рядом с ползунками */
 function oppDraw(box,cur,set){box.innerHTML=[100,85,70,55].map(v=>`<button data-v="${v}" class="${Math.round(cur*100)==v?"on":""}">${v}</button>`).join("");
   box.onclick=e=>{const b=e.target.closest("button");if(!b)return;set(+b.dataset.v/100);box.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x==b))}}
@@ -2776,7 +2859,7 @@ async function pbLoad(){try{PB=(await api("pb")).items||[]}catch(e){}pbDraw()}
 $("#pbq").oninput=e=>{PBQ=e.target.value.trim();pbDraw()};
 segPicker($("#pbsort"),v=>{PBS=v;LS.set("pbSort",v);pbDraw()});
 $("#pbadd").onsubmit=async e=>{e.preventDefault();const i=$("#pbin"),v=i.value.trim();if(!v)return;const b=e.target.querySelector("button");b.disabled=true;b.textContent="Перевожу…";
-  try{PB=(await api("pb",{add:v,tone:TONE})).items;i.value="";pbDraw(true);await copyText(PB[0].zh);toast("Сохранил и скопировал: "+PB[0].zh)}catch(x){toast(x.message,1)}b.disabled=false;b.textContent="Перевести и сохранить"};
+  try{PB=(await api("pb",{add:v})).items;i.value="";pbDraw(true);await copyText(PB[0].zh);toast("Сохранил и скопировал: "+PB[0].zh)}catch(x){toast(x.message,1)}b.disabled=false;b.textContent="Перевести и сохранить"};
 $("#pbl").onclick=async e=>{const x=e.target.closest("[data-x]");if(x){e.stopPropagation();try{PB=(await api("pb",{remove:+x.dataset.x})).items;pbDraw()}catch(y){toast(y.message,1)}return}
   const st=e.target.closest("[data-pin]");if(st){e.stopPropagation();try{PB=(await api("pb",{pin:+st.dataset.pin})).items;pbDraw()}catch(y){toast(y.message,1)}return}
   const b=e.target.closest(".pbi");if(!b)return;const n=+b.dataset.i,it=PB[n];await copyText(it.zh);b.classList.add("ok");setTimeout(()=>b.classList.remove("ok"),700);toast("Скопировано: "+it.zh);

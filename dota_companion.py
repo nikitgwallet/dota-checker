@@ -2305,8 +2305,9 @@ TR_TONES = {"polite": "Тон этого ответа: вежливо и дру�
             "rude": "Тон этого ответа: дерзко и по-игровому, с подколкой, но без мата и оскорблений.",
             "short": "Тон этого ответа: максимально коротко, как пишут в спешке во время файта.",
             "fun": "Тон этого ответа: с юмором, как мем из игрового чата."}
-TR_STYLES = ("classic", "chat", "compact", "duo", "book")
+TR_STYLES = ("classic", "chat", "compact", "duo", "book", "assist")
 SKIN_DEF = {"accent": "auto", "glow": 55, "radius": "soft", "font": "wide", "grid": True, "clock": True, "sec": False,
+            "date": False, "weather": False,
             "round": True, "hudbar": True, "hudfloat": True, "glass": 70}
 SKIN_ENUM = {"accent": ("auto", "white", "ice", "violet", "gold", "mint", "rose"), "radius": ("soft", "round", "sharp"),
              "font": ("thin", "regular", "wide")}
@@ -2329,6 +2330,80 @@ def skin_clean(c):
             except (TypeError, ValueError):
                 pass
     return out
+
+
+ASSIST_ACTIONS = ("page", "lux", "theme", "skin", "tr_style", "lobby_overlay", "soundpad", "translator", "pb_add", "phrase_add", "copy", "bg", "weather_city")
+
+
+def assist_prompt(core):
+    c = core.cfg
+    sk = skin_clean(c.get("ui_custom"))
+    keys = {"оверлей лобби": c.get("lob_key") or "не задана", "окно перевода": c.get("tr_key") or "Alt+T",
+            "быстрый перевод": c.get("qt_key") or "Alt+Y", "пауза биндов": c.get("pause_key") or "не задана"}
+    now = {"оформление": ["Акрил", "Люкс", "Люкс + HUD"][max(0, min(2, int(c.get("ui_lux", 0) or 0)))], "тема": c.get("ui_theme", "dark"),
+           "фон": c.get("ui_bg", "aurora"), "вид переводчика": c.get("tr_style", "classic"), "свой стиль": sk, "клавиши": keys,
+           "фраз в разговорнике": len(c.get("phrasebook") or []), "быстрых фраз": len(c.get("phrases") or [])}
+    return ("Ты — встроенный помощник программы Dota Checker (Windows-помощник для Dota 2). Отвечай по-русски, коротко и по делу, "
+            "как друг-геймер. Объясняй, где что находится в программе, и сам меняешь настройки, если тебя просят.\n\n"
+            "ЧТО УМЕЕТ ПРОГРАММА (вкладки сверху, Ctrl+1…8):\n"
+            "1 Лобби — игроки текущей катки: ранги (OpenDota), винрейт, стоимость инвентаря, цвет ника по цене инвентаря (синий/оранжевый/красный/золотой), "
+            "оверлей лобби поверх Dota (клавиша, прозрачность, «сам в начале матча»), файл Игроки.txt с заметками о знакомых.\n"
+            "2 Матчи — последние игры, MMR (задаётся один раз, дальше считается сам), подробности матча.\n"
+            "3 Мета — сильные герои по позициям (D2PT, 7000+ MMR), сортировка по винрейту/пикам, билд: стартовые предметы, предметы по минутам, прокачка. Обновляется при каждом запуске.\n"
+            "4 Инвентарь — стоимость инвентаря любого Steam-профиля (Dota 2, CS2, TF2, Rust, PUBG, Steam).\n"
+            "5 Переводчик — перевод на китайский по правилам пользователя (промпт в Настройки → Нейросеть), виды: Классика, Чат, Компакт, Две колонки, Разговорник, Помощник (ты). "
+            "Разговорник — свои фразы по-русски с переводом, хранятся всегда. Перевод картинок: Ctrl+V скриншота.\n"
+            "6 Саундпад — фразы в микрофон через VB-Cable по горячим клавишам, оверлей саундпада (F6/F7 по умолчанию).\n"
+            "7 Бинды — фраза в чат Dota по кнопке или колесу мыши, с переводом перед записью, «Записать в Dota».\n"
+            "8 Настройки — Профиль, Ключи и цены (Steam API ключ, LZT), Игра и вид (папка Dota, цвета ников, -condebug, фон, тема, Оформление: Акрил/Люкс/Люкс+HUD, "
+            "Свой стиль: акцент, свечение, плотность панелей, скругления, заголовки, часы, секунды, дата, погода, сетка, круглые углы окон, HUD-панели), Нейросеть, В игре, Версии, Помощь.\n"
+            "Ctrl+K — поиск по программе. Ctrl+Shift+L — переключить оформление. Капля — маленький помощник в углу.\n"
+            "Программа не читает память игры и не делает ничего запрещённого — только Steam/OpenDota/D2PT и файлы Dota.\n\n"
+            "ТЕКУЩИЕ НАСТРОЙКИ: " + json.dumps(now, ensure_ascii=False) + "\n\n"
+            "КАК МЕНЯТЬ НАСТРОЙКИ: если пользователь просит что-то включить/выключить/открыть/добавить — сделай это, добавив В КОНЦЕ ответа блок\n"
+            "```actions\n[{\"do\":\"...\", ...}]\n```\nДоступно только это:\n"
+            "{\"do\":\"page\",\"v\":\"lobby|matches|meta|inv|chat|sound|binds|settings\"} — открыть вкладку;\n"
+            "{\"do\":\"lux\",\"v\":0|1|2} — Акрил/Люкс/Люкс+HUD;  {\"do\":\"theme\",\"v\":\"dark|light\"};  {\"do\":\"bg\",\"v\":\"aurora|photo\"};\n"
+            "{\"do\":\"skin\",\"v\":{…}} — свой стиль, ключи: accent(auto|white|ice|violet|gold|mint|rose), glow(0-100), glass(0-100), radius(sharp|soft|round), "
+            "font(thin|regular|wide), clock, sec, date, weather, grid, round, hudbar, hudfloat (true/false);\n"
+            "{\"do\":\"tr_style\",\"v\":\"classic|chat|compact|duo|book|assist\"};\n"
+            "{\"do\":\"lobby_overlay\"} / {\"do\":\"soundpad\"} / {\"do\":\"translator\"} — показать/скрыть окно поверх игры;\n"
+            "{\"do\":\"pb_add\",\"v\":\"фраза по-русски\"} — перевести и сохранить в разговорник;  {\"do\":\"phrase_add\",\"v\":\"текст\"} — быстрая фраза переводчика;\n"
+            "{\"do\":\"copy\",\"v\":\"текст\"} — скопировать в буфер;  {\"do\":\"weather_city\",\"v\":\"город\"} — город для погоды.\n"
+            "Не выдумывай функций, которых нет в списке. Если чего-то не умеешь — честно скажи и подскажи, где это сделать руками. "
+            "Ключи (Steam, LZT, нейросети) никогда не проси прислать в чат — их вставляют сами в Настройки → Ключи.")
+
+
+
+def win_round(h, radius):
+    """Скруглённые углы окна поверх игры: регион окна (клики по углам уходят в игру, всё остальное — как обычно)
+    + на Windows 11 сглаживание углов средствами DWM. radius=0 — прямые углы."""
+    import ctypes
+    from ctypes import wintypes
+    u, g = ctypes.windll.user32, ctypes.windll.gdi32
+    g.CreateRoundRectRgn.restype = ctypes.c_void_p
+    u.SetWindowRgn.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_bool]
+    u.GetWindowRect.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.RECT)]
+    r = wintypes.RECT()
+    if not u.GetWindowRect(h, ctypes.byref(r)):
+        return False
+    w, hh = r.right - r.left, r.bottom - r.top
+    try:
+        u.GetDpiForWindow.argtypes = [ctypes.c_void_p]
+        k = (u.GetDpiForWindow(h) or 96) / 96.0
+    except Exception:
+        k = 1.0
+    try:
+        pref = ctypes.c_int(2 if radius >= 12 else (3 if radius else 1))   # DWMWCP_ROUND / ROUNDSMALL / DONOTROUND
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(ctypes.c_void_p(h) if isinstance(h, int) else h, 33, ctypes.byref(pref), 4)
+    except Exception:
+        pass
+    if radius <= 0:
+        u.SetWindowRgn(h, None, True)
+        return True
+    d = max(2, int(round(radius * 2 * k)))
+    rgn = g.CreateRoundRectRgn(0, 0, w + 1, hh + 1, d, d)
+    return bool(u.SetWindowRgn(h, rgn, True))
 
 
 def ai_translate(cfg, text, target, tone=None):
@@ -3432,6 +3507,117 @@ class Core:
             raise RuntimeError("пустой текст")
         return self._smart_tr(text, lang or "en", tone)
 
+    # ---------- погода (Open-Meteo, без ключей). Своё место — в weather_place.txt рядом с программой (широта, долгота),
+    # в интерфейсе нигде не показывается. Иначе — город, который ввёл сам.
+    WX_CODES = {0: ("Ясно", "sun"), 1: ("Почти ясно", "sun"), 2: ("Облачно", "cloud-sun"), 3: ("Пасмурно", "cloud"), 45: ("Туман", "fog"), 48: ("Туман", "fog"),
+                51: ("Морось", "drizzle"), 53: ("Морось", "drizzle"), 55: ("Морось", "drizzle"), 56: ("Ледяная морось", "drizzle"), 57: ("Ледяная морось", "drizzle"),
+                61: ("Дождь", "rain"), 63: ("Дождь", "rain"), 65: ("Ливень", "rain"), 66: ("Ледяной дождь", "rain"), 67: ("Ледяной дождь", "rain"),
+                71: ("Снег", "snow"), 73: ("Снег", "snow"), 75: ("Сильный снег", "snow"), 77: ("Снежная крупа", "snow"),
+                80: ("Ливень", "rain"), 81: ("Ливень", "rain"), 82: ("Ливень", "rain"), 85: ("Снегопад", "snow"), 86: ("Снегопад", "snow"),
+                95: ("Гроза", "storm"), 96: ("Гроза", "storm"), 99: ("Гроза", "storm")}
+
+    def _wx_place(self):
+        w = self.cfg.get("weather") or {}
+        if w.get("lat") is not None and w.get("lon") is not None:
+            return float(w["lat"]), float(w["lon"])
+        f = os.path.join(HERE, "weather_place.txt")
+        if os.path.exists(f):
+            try:
+                nums = re.findall(r"-?\d+(?:\.\d+)?", open(f, encoding="utf-8").read())
+                return float(nums[0]), float(nums[1])
+            except Exception as e:
+                log("weather place", e)
+        return None
+
+    def api_weather(self, refresh=False):
+        pl = self._wx_place()
+        if not pl:
+            return {"need_city": True}
+        key = "wx|%.3f|%.3f" % pl
+        if not refresh:
+            hit = self.svc._cache_get(key, 600)
+            if hit:
+                return hit
+        url = ("https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,weather_code,"
+               "wind_speed_10m,is_day,relative_humidity_2m&wind_speed_unit=ms&timezone=auto" % pl)
+        try:
+            d = http_json(url, timeout=10, retries=1).get("current") or {}
+        except Exception as e:
+            old = self.svc._cache_get(key, 6 * 3600)
+            if old:
+                return dict(old, stale=True)
+            raise RuntimeError("погода недоступна: %s" % e)
+        code = int(d.get("weather_code") or 0)
+        name, icon = self.WX_CODES.get(code, ("—", "cloud"))
+        if icon == "sun" and not d.get("is_day", 1):
+            icon = "moon"
+        r = {"t": round(float(d.get("temperature_2m") or 0)), "feels": round(float(d.get("apparent_temperature") or 0)),
+             "wind": round(float(d.get("wind_speed_10m") or 0)), "hum": d.get("relative_humidity_2m"), "text": name, "icon": icon, "at": int(time.time())}
+        self.svc._cache_put(key, r)
+        return r
+
+    def api_weather_city(self, city=""):
+        """Город для погоды (для тех, у кого нет weather_place.txt). Пусто — вернуть своё место."""
+        city = str(city or "").strip()[:80]
+        if not city:
+            self.cfg.pop("weather", None)
+            self._ovl_save()
+            return {"ok": True, "city": ""}
+        d = http_json("https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name=" + urllib.parse.quote(city), timeout=10, retries=1)
+        res = (d or {}).get("results") or []
+        if not res:
+            raise RuntimeError("не нашёл такой город")
+        g = res[0]
+        self.cfg["weather"] = {"lat": g["latitude"], "lon": g["longitude"], "city": g.get("name", city)}
+        self._ovl_save()
+        return {"ok": True, "city": g.get("name", city)}
+
+    def api_weather_info(self):
+        w = self.cfg.get("weather") or {}
+        return {"city": w.get("city", ""), "has_place": bool(self._wx_place())}
+
+    # ---------- голосовой ввод: системная диктовка Windows (Win+H) в поле, где стоит курсор
+    def api_dictate(self):
+        if sys.platform != "win32":
+            raise RuntimeError("диктовка есть только в Windows")
+        import ctypes
+        u = ctypes.windll.user32
+        u.keybd_event(0x5B, 0, 0, 0)
+        u.keybd_event(0x48, 0, 0, 0)
+        u.keybd_event(0x48, 0, 2, 0)
+        u.keybd_event(0x5B, 0, 2, 0)
+        return {"ok": True}
+
+    # ---------- помощник: чат с нейросетью, которая знает программу и может её настраивать
+    def api_assist(self, messages=None):
+        a = dict(self.cfg.get("ai") or {})
+        prov = a.get("provider") or "off"
+        if prov == "off":
+            raise RuntimeError("подключи нейросеть: Настройки → Нейросеть")
+        p = AI_PRESETS.get(prov, AI_PRESETS["custom"])
+        if p["key"] and not a.get("key"):
+            raise RuntimeError("нет ключа для " + p["name"])
+        model = a.get("model") or ai_pick(ai_models(a), prov)
+        msgs = []
+        for m in (messages or [])[-14:]:
+            if isinstance(m, dict) and m.get("role") in ("user", "assistant") and str(m.get("content") or "").strip():
+                msgs.append({"role": m["role"], "content": str(m["content"])[:2000]})
+        if not msgs or msgs[-1]["role"] != "user":
+            raise RuntimeError("пустое сообщение")
+        body = {"model": model, "temperature": 0.3, "max_tokens": 900,
+                "messages": [{"role": "system", "content": assist_prompt(self)}] + msgs}
+        t0 = time.time()
+        out = ai_chat(a.get("base") or p["base"], a.get("key"), body, timeout=60 if prov == "lmstudio" else 40)
+        acts = []
+        mm = re.search(r"```actions?\s*(\[.*?\])\s*```", out, re.S)
+        if mm:
+            try:
+                acts = [x for x in json.loads(mm.group(1)) if isinstance(x, dict) and x.get("do") in ASSIST_ACTIONS][:8]
+            except Exception:
+                acts = []
+            out = (out[:mm.start()] + out[mm.end():]).strip()
+        return {"text": out, "actions": acts, "model": model, "ms": int((time.time() - t0) * 1000)}
+
     # ---------- нейросеть: настройки
     def api_ai_state(self):
         a = dict(DEFAULT_CONFIG["ai"], **(self.cfg.get("ai") or {}))
@@ -3653,7 +3839,9 @@ class Core:
         u.FindWindowW.restype = ctypes.c_void_p
         u.GetWindowLongW.restype = ctypes.c_long
         a = int(round(alpha * 255))
-        rnd = skin_clean(self.cfg.get("ui_custom")).get("round", True)
+        sk = skin_clean(self.cfg.get("ui_custom"))
+        rnd = sk.get("round", True)
+        rad = {"sharp": 8, "soft": 14, "round": 22}.get(sk.get("radius"), 14)
         for d in retries:
             if d:
                 time.sleep(d)
@@ -3662,14 +3850,14 @@ class Core:
                 continue
             h = ctypes.c_void_p(h)
             ex = u.GetWindowLongW(h, -20)
-            if a >= 254 and not rnd:              # 100% и без скруглений — обычное сплошное окно, без layered
+            self._safe(win_round, h, rad if rnd else 0)
+            if a >= 254:                          # 100% — обычное сплошное окно, без layered
                 if ex & 0x80000:
                     u.SetWindowLongW(h, -20, ex & ~0x80000)
                 return True
             if not ex & 0x80000:
                 u.SetWindowLongW(h, -20, ex | 0x80000)
-            # цвет-ключ #010203 (фон окна вне скруглённой панели) становится полностью прозрачным — углы круглые
-            if u.SetLayeredWindowAttributes(h, 0x030201 if rnd else 0, min(255, a), 3 if rnd else 2):
+            if u.SetLayeredWindowAttributes(h, 0, a, 2):
                 return True
         return False
 
@@ -4010,6 +4198,10 @@ class Core:
             self.cfg["nick_tiers"] = t
         if isinstance(kw.get("ui_custom"), dict):
             self.cfg["ui_custom"] = skin_clean(dict(self.cfg.get("ui_custom") or {}, **kw["ui_custom"]))
+            def reround():
+                for t, al in ((self.LOB_TITLE, self._lob_alpha()), (self.OVL_TITLE, self._ovl_alpha()), (self.TR_TITLE, 1.0), (self.QT_TITLE, 1.0)):
+                    self._safe(self._win_alpha, t, al)
+            threading.Thread(target=reround, daemon=True).start()
         if kw.get("tr_style") in TR_STYLES:
             self.cfg["tr_style"] = kw["tr_style"]
         if kw.get("ui_lux") is not None:
@@ -5098,7 +5290,7 @@ def main():
                     xy = [1500, 120]
             h = Core.OVL_HC if core.cfg.get("ovl_collapsed") else Core.OVL_H
             kw = dict(width=Core.OVL_W, height=h, x=int(xy[0]), y=int(xy[1]), frameless=True, easy_drag=False,
-                      on_top=True, resizable=False, background_color="#010203", focus=False, shadow=True)
+                      on_top=True, resizable=False, background_color="#0b0d18", focus=False, shadow=True)
             try:
                 w = webview.create_window(Core.OVL_TITLE, url + "overlay", **kw)
             except TypeError:                     # старый pywebview без части параметров
@@ -5124,7 +5316,7 @@ def main():
                 xy = [40, 90]
             h = Core.LOB_HC if core.cfg.get("lob_collapsed") else Core.LOB_H
             kw = dict(width=Core.LOB_W, height=h, x=int(xy[0]), y=int(xy[1]), frameless=True, easy_drag=False,
-                      on_top=True, resizable=False, background_color="#010203", focus=False, shadow=True)
+                      on_top=True, resizable=False, background_color="#0b0d18", focus=False, shadow=True)
             try:
                 w = webview.create_window(Core.LOB_TITLE, url + "overlay_lobby", **kw)
             except TypeError:
@@ -5152,7 +5344,7 @@ def main():
             except Exception:
                 pass
             kw = dict(width=560, height=380, x=max(0, sw // 2 - 280), y=110, frameless=True, easy_drag=False,
-                      on_top=True, resizable=False, background_color="#010203", shadow=True)
+                      on_top=True, resizable=False, background_color="#0b0d18", shadow=True)
             try:
                 w = webview.create_window(Core.TR_TITLE, url + "translator", **kw)
             except TypeError:
@@ -5176,7 +5368,7 @@ def main():
             except Exception:
                 pass
             kw = dict(width=500, height=230, x=max(0, sw // 2 - 250), y=90, frameless=True, easy_drag=False,
-                      on_top=True, resizable=False, background_color="#010203", focus=False, shadow=True)
+                      on_top=True, resizable=False, background_color="#0b0d18", focus=False, shadow=True)
             try:
                 w = webview.create_window(Core.QT_TITLE, url + "quick", **kw)
             except TypeError:

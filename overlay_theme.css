@@ -105,10 +105,8 @@ body.lux .sl,body.lux input[type=range]{accent-color:#fff}
 body.sk-clock .lxclock{display:block}
 
 /* ===== свой стиль (skin.js) для окон поверх игры ===== */
-body{--acc:124,211,255;--glow:.55;--glass:.7;--wr:16px}
-body.sk-r-sharp{--wr:8px}body.sk-r-round{--wr:24px}
-/* круглые углы окна: вне панели — цвет-ключ #010203, Windows делает его прозрачным */
-html{background:#010203}
+body{--acc:124,211,255;--glow:.55;--glass:.7;--wr:14px}
+/* круглые углы: само окно обрезано по скруглению (регион Windows), панель повторяет тот же радиус */
 body.sk-round .wrap{border-radius:var(--wr)!important;overflow:hidden}
 body.sk-round .bgl{border-radius:var(--wr);inset:0}
 body:not(.sk-round) .wrap,body:not(.sk-round) .bgl{border-radius:0!important}
@@ -122,7 +120,7 @@ body.lux .seg button.on,body.lux .btn.pri,body.lux #bsay{box-shadow:0 0 calc(22p
 body.lux.sk-accent .seg button.on,body.lux.sk-accent .btn.pri,body.lux.sk-accent #bsay{background:rgb(var(--acc))!important;border-color:rgb(var(--acc))!important}
 body.lux .top button:hover,body.lux .btn:hover,body.lux .chips button:hover{border-color:rgba(var(--acc),.9)!important;box-shadow:0 0 calc(18px*var(--glow)) calc(-6px*var(--glow)) rgba(var(--acc),.8)!important}
 body.lux .lxclock{text-shadow:0 0 calc(16px*var(--glow)) rgba(var(--acc),calc(.7*var(--glow)))}
-body.sk-accent:not(.lux):not(.light){--ice:rgb(var(--acc))}
+body.sk-accent:not(.lux){--ice:rgb(var(--acc))}
 /* ползунок прозрачности — тонкая дорожка и круглый бегунок */
 .sl{height:22px!important;background:none!important;border:0!important;overflow:visible!important}
 .sl::before{content:"";position:absolute;left:0;right:0;top:50%;height:5px;margin-top:-2.5px;border-radius:9px;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
@@ -132,3 +130,18 @@ body.sk-accent:not(.lux):not(.light){--ice:rgb(var(--acc))}
 body.light .sl::before{background:rgba(20,24,40,.12)}
 body.light .sl .fl{background:linear-gradient(90deg,rgba(26,143,214,.35),rgb(26,143,214))!important}
 .sl{margin-right:40px}.sl b{right:-40px!important;width:34px;text-align:right;transform:translateY(-50%)!important;font:700 11.5px var(--ui)!important}
+
+/* часы, дата, погода */
+.lxclock{display:none;align-items:center;gap:8px}
+body.sk-clock .lxclock{display:inline-flex!important}
+.lxclock .sktm b{font-weight:800}.lxclock .sktm i{font-style:normal;font-size:10px;color:var(--ink3);margin-left:1px}
+.lxclock .skdt{font:600 10.5px var(--ui);color:var(--ink2);text-transform:none;letter-spacing:0}
+.lxclock .skwx{display:inline-flex;align-items:center;gap:3px;font:700 12px var(--ui);color:var(--ink)}
+.lxclock .skwx svg{width:14px;height:14px}
+/* свечение и плотность в «Акриле» и светлой теме */
+body:not(.lux) .wrap{box-shadow:inset 0 1px 0 var(--glint),inset 0 0 calc(36px*var(--glow)) rgba(var(--acc),calc(.07*var(--glow)))}
+body:not(.lux) .seg button.on,body:not(.lux) .btn.pri{box-shadow:0 0 calc(18px*var(--glow)) calc(-4px*var(--glow)) rgba(var(--acc),calc(.7*var(--glow)))}
+body.light{--acr:rgba(255,255,255,calc(.4 + .5*var(--glass)));--acr2:rgba(255,255,255,calc(.5 + .45*var(--glass)))}
+body.light .bgl{opacity:calc(.55 + .45*var(--glass))}
+
+body.sk-clock .modehint{display:none}
