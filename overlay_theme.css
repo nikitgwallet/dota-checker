@@ -77,3 +77,28 @@ body.light .list::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18)}
 
 /* тянуть окно можно за шапку и пустые места — курсор подсказывает */
 .dz{cursor:grab}.dz:active{cursor:grabbing}.dz button,.dz .sl{cursor:pointer}
+
+/* ===== оформление «Люкс» для окон поверх игры ===== */
+body.lux{--acr:rgba(12,12,14,.84);--acr2:rgba(18,18,21,.86);--acr3:rgba(255,255,255,.1);--edge:rgba(255,255,255,.13);--edge2:rgba(255,255,255,.24);--glint:rgba(255,255,255,.09);--ice:#fff;--ink:#f7f7f9;--ink2:#a9a9b2;--ink3:#6f6f7a}
+body.lux .wrap{background:linear-gradient(180deg,rgba(20,20,23,.94),rgba(6,6,8,.95))!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:22px!important;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important}
+body.lux .wrap::after{content:"";position:absolute;right:-20px;bottom:-20px;width:200px;height:160px;pointer-events:none;background-image:radial-gradient(rgba(90,120,255,.5) 1px,transparent 1.4px);background-size:12px 12px;
+  -webkit-mask-image:radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent);opacity:.5}
+body.lux .wrap>*{position:relative;z-index:1}
+body.lux .drag b{font:800 13.5px/1.2 var(--ui)!important;letter-spacing:.02em;text-shadow:none!important}
+body.lux .drag span,body.lux .drag small{text-transform:uppercase;letter-spacing:.22em;font-size:9px!important;color:#8d8d98!important}
+body.lux .drag img{border-radius:50%!important;box-shadow:0 0 0 1.5px rgba(255,255,255,.8),0 0 14px -4px rgba(255,255,255,.5)}
+body.lux button{border-radius:999px!important}
+body.lux .top button,body.lux .btn,body.lux .seg button{background:transparent!important;border:1.3px solid rgba(255,255,255,.3)!important;color:#fff!important;box-shadow:none!important}
+body.lux .top button:hover,body.lux .btn:hover{border-color:#fff!important}
+body.lux .seg button.on,body.lux .btn.pri,body.lux #bsay{background:#fff!important;color:#000!important;border-color:#fff!important}
+body.lux .pl,body.lux .it,body.lux .sb,body.lux .cur,body.lux .coach,body.lux .rosh{background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;border-radius:16px!important}
+body.lux .pl.me{border-color:rgba(255,255,255,.55)!important}
+body.lux .it.on,body.lux .it.sel{border-color:#fff!important;background:rgba(255,255,255,.08)!important}
+body.lux textarea,body.lux input{background:rgba(3,3,5,.8)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:14px!important;color:#fff!important}
+body.lux .chips button{background:transparent!important;border:1.3px solid rgba(255,255,255,.28)!important;color:#fff!important}
+body.lux .chips button:hover{border-color:#fff!important}
+body.lux .sl,body.lux input[type=range]{accent-color:#fff}
+/* HUD-часы в шапке (режим «Люкс + HUD») */
+.lxclock{display:none;margin-left:auto;margin-right:6px;font:250 15px/1 var(--ui);color:#fff;letter-spacing:.02em;white-space:nowrap}
+.lxclock b{font-weight:800}
+body.luxhud .lxclock{display:block}

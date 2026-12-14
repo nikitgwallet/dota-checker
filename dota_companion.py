@@ -96,6 +96,7 @@ DEFAULT_CONFIG = {
     "tr_lang": "zh-CN",        # на какой язык переводить свой ответ
     "ui_theme": "dark",
     "ui_bg": "aurora",
+    "ui_lux": 0,               # оформление «Люкс»: 0 — выкл, 1 — только стиль, 2 — стиль + HUD
     "buddy": True,             # помощник-чудик в окне программы
     "ai": {"provider": "off", "base": "", "key": "", "model": ""},   # нейросеть для перевода
     "coach_on": True,          # подсказки Капли в оверлее лобби
@@ -1186,6 +1187,8 @@ class Services:
         self.cache = {k: v for k, v in self.cache.items() if isinstance(v, dict) and now - v.get("t", 0) < self._ttl(k)}
         self._cache_lock, self._book_lock, self._books = threading.Lock(), threading.Lock(), {}
         self._cache_timer = None
+        for k in [k for k in self.cache if k == "meta2" or k.startswith("mb3|")]:   # мета и билды — свежие при каждом запуске
+            self.cache.pop(k, None)
         import atexit
         atexit.register(self._cache_flush)
         self.od_lim = Limiter(1.0)      # OpenDota ~60/мин
@@ -1450,6 +1453,20 @@ class Services:
                 ab = {}
             res = parse_d2pt_build(ov, ab, items)
             res["src"] = "D2PT"
+            if not res.get("empty"):
+                try:                                    # D2PT даёт кор до ~25 минуты — поздние предметы добираем из OpenDota
+                    pop = self._cache_get(f"ip1|{hero_id}", 86400)
+                    if pop is None:
+                        pop = self.od(f"/heroes/{hero_id}/itemPopularity") or {}
+                        self._cache_put(f"ip1|{hero_id}", pop)
+                    have = {c["id"] for c in res["core"]}
+                    late = parse_od_popularity({"late_game_items": pop.get("late_game_items") or {}}, items)["core"]
+                    last = max([c["min"] or 0 for c in res["core"]] + [24])
+                    add = [dict(c, min=None, smin=round(last + 8 + 5 * i), stage="поздняя игра", late=True)
+                           for i, c in enumerate([c for c in late if c["id"] not in have and c["cost"] >= 1500][:4])]
+                    res["core"] += add
+                except Exception as e:
+                    log("late items", e)
         except Exception as e:
             log("meta build d2pt", e)
             res = parse_od_popularity(self.od(f"/heroes/{hero_id}/itemPopularity"), items)
@@ -3327,14 +3344,44 @@ class Core:
         # переводчик работает только по твоему промпту — без нейросети и без запасного Google
         if (self.cfg.get("ai") or {}).get("provider", "off") == "off":
             raise RuntimeError("Переводчик работает по твоим правилам через нейросеть — подключи её: Настройки → Нейросеть")
+        a = self.cfg.get("ai") or {}
+        ck = "tr2|" + hashlib.md5(f"{a.get('provider')}|{a.get('model')}|{lang}|{text.strip().lower()}|{len(ai_prompt())}".encode("utf-8")).hexdigest()
+        hit = self.svc._cache_get(ck, 30 * 86400)
+        if hit:                                     # ту же фразу уже переводили — ответ мгновенно, без нейросети
+            return dict(hit, cached=True)
         try:
             r = ai_translate(self.cfg, text, lang)
         except Exception as e:
             log("ai", str(e)[:160])
             raise RuntimeError(str(e)[:200])
         src = "zh-CN" if re.search(r"[\u4e00-\u9fff]", text) else ("ru" if re.search(r"[а-яё]", text, re.I) else "?")
-        return {"tr": r["copy"], "main": r["main"], "mean": r["mean"], "variants": r["variants"], "src": src,
-                "ai": {"model": r["model"], "provider": r["provider"], "ms": r["ms"]}}
+        res = {"tr": r["copy"], "main": r["main"], "mean": r["mean"], "variants": r["variants"], "src": src,
+               "ai": {"model": r["model"], "provider": r["provider"], "ms": r["ms"]}}
+        if res["tr"]:
+            self.svc._cache_put(ck, res)
+        return res
+
+    def api_pb(self, add=None, remove=None, move=None, items=None):
+        """Разговорник: свои фразы по-русски → китайский перевод, хранится всегда (config.json)."""
+        pb = [x for x in (self.cfg.get("phrasebook") or []) if isinstance(x, dict) and x.get("zh")]
+        if add:
+            ru = re.sub(r"\s+", " ", str(add)).strip()[:300]
+            if not ru:
+                raise RuntimeError("пустая фраза")
+            r = self._smart_tr(ru, "zh-CN")
+            zh = (r.get("tr") or r.get("main") or "").strip()
+            if not zh:
+                raise RuntimeError("нейросеть не вернула перевод")
+            pb = [x for x in pb if x.get("ru", "").lower() != ru.lower()]
+            pb.insert(0, {"ru": ru, "zh": zh, "mean": (r.get("mean") or "").strip()[:300], "t": int(time.time())})
+        if remove is not None:
+            pb = [x for i, x in enumerate(pb) if i != int(remove)]
+        if isinstance(items, list):
+            pb = [x for x in items if isinstance(x, dict) and x.get("zh")][:300]
+        if add or remove is not None or isinstance(items, list):
+            self.cfg["phrasebook"] = pb[:300]
+            self._ovl_save()
+        return {"items": pb}
 
     def api_translate(self, text, lang="en"):
         text = str(text).strip()[:1000]
@@ -3478,7 +3525,7 @@ class Core:
         return {"files": [{"name": f, "key": self.cfg["sound_hotkeys"].get(f, "")} for f in files], "sel": sel,
                 "playing": (n or {}).get("name", ""), "keys": self.cfg.get("ovl_keys") or {}, "stop_key": self.cfg.get("stop_hotkey", ""),
                 "collapsed": bool(self.cfg.get("ovl_collapsed")), "sound_ok": self.sound.ok, "visible": self._ovl_visible,
-                "theme": self.cfg.get("ui_theme"), "bg": self.cfg.get("ui_bg"), "paused": self.binds_paused, "chat_open": self.chat_open,
+                "theme": self.cfg.get("ui_theme"), "bg": self.cfg.get("ui_bg"), "lux": self.cfg.get("ui_lux", 0), "paused": self.binds_paused, "chat_open": self.chat_open,
                 "oneshot": bool(self.cfg.get("ovl_oneshot")), "pause_key": self.cfg.get("pause_key", ""),
                 "can_overlay": self.ovl_factory is not None, "alpha": self._ovl_alpha()}
 
@@ -3651,7 +3698,7 @@ class Core:
         with self.lock:
             lob = json.loads(json.dumps(self.lobby))
         return {"lobby": lob, "key": self.cfg.get("lob_key", ""), "alpha": self._lob_alpha(),
-                "theme": self.cfg.get("ui_theme"), "bg": self.cfg.get("ui_bg"), "paused": self.binds_paused, "chat_open": self.chat_open,
+                "theme": self.cfg.get("ui_theme"), "bg": self.cfg.get("ui_bg"), "lux": self.cfg.get("ui_lux", 0), "paused": self.binds_paused, "chat_open": self.chat_open,
                 "rosh_t": 0, "now": time.time(), "rosh_key": "", "nick_tiers": self._tiers(),
                 "clock_adj": self.clock_adj, "coach_on": bool(self.cfg.get("coach_on", True)),
                 "coach": dict(DEFAULT_CONFIG["coach"], **(self.cfg.get("coach") or {})), "busy_keys": list(self.hotkeys.failed),
@@ -3916,6 +3963,11 @@ class Core:
             if not t["blue"] < t["orange"] < t["red"] < t["gold"]:
                 raise RuntimeError("пороги должны расти: синий < оранжевый < красный < золотой")
             self.cfg["nick_tiers"] = t
+        if kw.get("ui_lux") is not None:
+            try:
+                self.cfg["ui_lux"] = max(0, min(2, int(kw["ui_lux"])))
+            except (TypeError, ValueError):
+                pass
         for k, cast in (("ui_theme", str), ("ui_bg", str), ("chat_pause", bool), ("ovl_oneshot", bool), ("tr_lang", str), ("buddy", bool), ("coach_on", bool)):
             if k in kw and kw[k] is not None:
                 self.cfg[k] = cast(kw[k])
@@ -3925,7 +3977,7 @@ class Core:
             self.cfg["coach"] = c
         if kw:
             self._ovl_save()
-        return {k: self.cfg.get(k) for k in ("ui_theme", "ui_bg", "chat_pause", "ovl_oneshot", "tr_lang", "buddy", "pause_key", "qt_key", "tr_key", "coach_on")} | {
+        return {k: self.cfg.get(k) for k in ("ui_theme", "ui_bg", "ui_lux", "chat_pause", "ovl_oneshot", "tr_lang", "buddy", "pause_key", "qt_key", "tr_key", "coach_on")} | {
             "coach": dict(DEFAULT_CONFIG["coach"], **(self.cfg.get("coach") or {})), "busy_keys": list(self.hotkeys.failed), "nick_tiers": self._tiers(),
             "paused": self.binds_paused, "chat_open": self.chat_open, "typing_binds": sorted(k for k in self._all_keys() if is_typing_key(k))}
 
@@ -4059,7 +4111,7 @@ class Core:
         return r
 
     def api_tr_state(self):
-        return {"lang": self.cfg.get("tr_lang"), "key": self.cfg.get("tr_key", ""), "theme": self.cfg.get("ui_theme"), "bg": self.cfg.get("ui_bg")}
+        return {"lang": self.cfg.get("tr_lang"), "key": self.cfg.get("tr_key", ""), "theme": self.cfg.get("ui_theme"), "bg": self.cfg.get("ui_bg"), "lux": self.cfg.get("ui_lux", 0)}
 
     def api_clip(self, text):
         return {"ok": clip_set(text)}
@@ -4305,7 +4357,7 @@ class Core:
                 self._qt_visible = False
 
     def api_qt_state(self):
-        return dict(self.qt, now=time.time(), theme=self.cfg.get("ui_theme", "dark"), bg=self.cfg.get("ui_bg", "aurora"), key=self.cfg.get("qt_key", ""))
+        return dict(self.qt, now=time.time(), theme=self.cfg.get("ui_theme", "dark"), bg=self.cfg.get("ui_bg", "aurora"), lux=self.cfg.get("ui_lux", 0), key=self.cfg.get("qt_key", ""))
 
     def api_qt_hide(self):
         self._qt_show(False)

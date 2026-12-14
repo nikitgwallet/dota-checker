@@ -1202,6 +1202,133 @@ body.light .phbox{background:rgba(250,251,253,.97)!important}
 .srcb{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:5px;font:700 9.5px/1.3 var(--ui);font-style:normal;letter-spacing:.02em;vertical-align:middle;color:#cfe9ff;background:rgba(124,211,255,.14);border:1px solid rgba(124,211,255,.3)}
 .srcb.lzt{color:#c9f2d9;background:rgba(76,212,136,.13);border-color:rgba(76,212,136,.32)}
 body.light .srcb{color:#0b5a8a}body.light .srcb.lzt{color:#137a43}
+
+/* ======================= ОФОРМЛЕНИЕ «ЛЮКС» — чёрное стекло, белые контуры, тонкий + жирный шрифт ======================= */
+body.lux{--ground:#030304;--ground2:#08080a;--ink:#f7f7f9;--ink2:#a9a9b2;--ink3:#6f6f7a;--edge:rgba(255,255,255,.13);--edge2:rgba(255,255,255,.26);
+  --glint:rgba(255,255,255,.09);--acr:rgba(14,14,16,.74);--acr2:rgba(20,20,23,.82);--acr3:rgba(255,255,255,.1);--ice:#ffffff;--ai:#c9c4ff;
+  --sh:0 30px 70px -30px #000;--r:24px;background:#030304!important;letter-spacing:.005em}
+body.lux .bg>*{display:none!important}
+body.lux .bg{background:radial-gradient(1200px 700px at 18% -10%,rgba(255,255,255,.07),transparent 60%),radial-gradient(900px 600px at 100% 110%,rgba(70,95,255,.10),transparent 60%),#030304!important}
+body.lux .bg::after{content:"";position:fixed;right:-40px;bottom:-40px;width:520px;height:420px;pointer-events:none;
+  background-image:radial-gradient(rgba(90,120,255,.55) 1.2px,transparent 1.6px);background-size:16px 16px;
+  -webkit-mask-image:radial-gradient(closest-side at 70% 70%,#000,transparent);mask-image:radial-gradient(closest-side at 70% 70%,#000,transparent);opacity:.55}
+body.lux .bg::before{content:"";position:fixed;left:-60px;top:30%;width:380px;height:380px;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.18) 1px,transparent 1.4px);background-size:18px 18px;
+  -webkit-mask-image:radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent);opacity:.35}
+/* стекло */
+body.lux .glass,body.lux .card.pc,body.lux .ck,body.lux .pad,body.lux .bind,body.lux .panel,body.lux .lban,body.lux .mb,body.lux .mtl,body.lux .phbox,body.lux .askb{
+  background:linear-gradient(180deg,rgba(22,22,25,.78),rgba(10,10,12,.82))!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:24px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 1px rgba(255,255,255,.02),0 40px 80px -40px #000!important;backdrop-filter:blur(30px) saturate(120%)!important}
+/* шапка и навигация — контурные «пилюли» */
+body.lux nav{background:rgba(10,10,12,.7)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:999px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important}
+body.lux nav .pill{background:transparent!important;border:1.5px solid rgba(255,255,255,.85)!important;box-shadow:0 0 18px -6px rgba(255,255,255,.5)!important;border-radius:999px!important}
+body.lux nav .pill::after{display:none!important}
+body.lux nav a{color:#9c9ca6!important;font-weight:600!important;letter-spacing:.01em}
+body.lux nav a.on,body.lux nav a:hover{color:#fff!important}
+body.lux .brand .lgm{border:1.5px solid rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 20px -6px rgba(255,255,255,.45),inset 0 0 12px rgba(255,255,255,.06);background:#060607}
+body.lux .brand .lgm canvas{inset:2px;width:30px;height:30px}
+body.lux .brand .bn{background:none!important;color:#fff!important;-webkit-text-fill-color:#fff;filter:none!important;animation:none!important;font:800 17px/1 var(--ui)!important;letter-spacing:.01em}
+body.lux .brand .bn .bl{font-weight:250}
+body.lux .live .chip,body.lux .chip{background:rgba(10,10,12,.72)!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:999px!important;box-shadow:none!important}
+/* типографика: тонкий заголовок + разрядка подписи капителью */
+body.lux .hero h1{font:250 38px/1.05 var(--ui)!important;letter-spacing:-.01em!important;text-shadow:none!important;color:#fff}
+body.lux .hero h1 b{font-weight:800}
+body.lux .hero p{text-transform:uppercase;letter-spacing:.24em;font-size:10.5px!important;font-weight:600;color:#8d8d98!important;line-height:1.7;max-width:640px}
+body.lux h4,body.lux .thead{letter-spacing:.16em;text-transform:uppercase;font-size:11.5px!important;font-weight:700!important;color:#d9d9e0}
+body.lux .mbk h4 small,body.lux .thead .tst{text-transform:none;letter-spacing:0}
+/* кнопки: контур; главная — белая */
+body.lux .btn{background:transparent!important;border:1.5px solid rgba(255,255,255,.34)!important;border-radius:999px!important;color:#fff!important;box-shadow:none!important;font-weight:700!important;transition:border-color .2s,background .2s,box-shadow .2s}
+body.lux .btn:hover{border-color:rgba(255,255,255,.8)!important;box-shadow:0 0 22px -8px rgba(255,255,255,.6)!important}
+body.lux .btn.pri{background:#fff!important;color:#050506!important;border-color:#fff!important}
+body.lux .btn.pri:hover{box-shadow:0 0 28px -6px rgba(255,255,255,.75)!important}
+body.lux .btn.pri::after,body.lux .btn::after{display:none!important}
+body.lux .seg,body.lux .mtpos{background:rgba(6,6,8,.7)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:999px!important}
+body.lux .seg button,body.lux .mtpos button{border-radius:999px!important}
+body.lux .seg button.on,body.lux .langs button.on{background:#fff!important;color:#000!important;box-shadow:none!important}
+body.lux .mtpos .pp{background:transparent!important;border:1.5px solid #fff!important;border-radius:999px!important}
+body.lux .mtpos .pp::after{display:none}
+body.lux .mtpos button.on i{background:#fff;color:#000}
+/* поля — как поиск «@NeuroSale» */
+body.lux .field,body.lux .trta,body.lux textarea,body.lux input.field{background:rgba(4,4,6,.75)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:16px!important;box-shadow:inset 0 2px 8px rgba(0,0,0,.6)!important;color:#fff!important}
+body.lux .field:focus,body.lux .trta:focus{border-color:rgba(255,255,255,.55)!important;box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 0 0 3px rgba(255,255,255,.08)!important}
+/* карточки игроков, мета, прочее */
+body.lux .pc:hover{border-color:rgba(255,255,255,.35)!important}
+body.lux .mrow.on{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.4)!important}
+body.lux .mrow .mp i{background:linear-gradient(90deg,rgba(255,255,255,.25),#fff)!important}
+body.lux .msk .sc.on{background:#fff!important;color:#000!important;box-shadow:0 0 14px -4px rgba(255,255,255,.7)!important}
+body.lux .msk .sc.on.u{background:linear-gradient(180deg,#ffe6b0,#ffc65c)!important}
+body.lux .mhp button.on{background:#fff!important;color:#000!important}
+body.lux .mtline .ax{background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.7))!important}
+body.lux .srail .rp{background:transparent!important;border:1.5px solid rgba(255,255,255,.8)!important;border-radius:999px!important}
+body.lux .srail button{border-radius:999px!important}
+body.lux .toast{background:rgba(10,10,12,.92)!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:999px!important}
+body.lux .mfound{background:rgba(8,8,10,.94)!important;border:1.5px solid rgba(255,255,255,.7)!important;border-radius:22px!important}
+body.lux .mfound svg{color:#fff}
+body.lux ::selection{background:rgba(255,255,255,.85);color:#000}
+body.lux .ug::after,body.lux .btn.pri::before{display:none!important}
+
+/* ---------- HUD «Люкс+» (только при режиме 2) ---------- */
+.lxhud,.lxbar{display:none}
+body.luxhud .lxbar{display:flex}
+body.luxhud .lxhud{display:block}
+.lxbar{position:relative;align-items:center;gap:22px;margin:0 0 22px;padding:20px 26px;flex-wrap:wrap}
+.lxbar .lxid{display:flex;align-items:center;gap:16px;min-width:230px}
+.lxbar .lxring{width:62px;height:62px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);display:grid;place-items:center;box-shadow:0 0 24px -8px rgba(255,255,255,.55);flex:none}
+.lxbar .lxring b{font:800 19px var(--ui);color:#fff}
+.lxbar .lxt{font:250 26px/1 var(--ui);color:#fff}.lxbar .lxt b{font-weight:800}
+.lxbar .lxs{margin-top:7px;font:700 10px var(--ui);letter-spacing:.28em;text-transform:uppercase;color:#8d8d98}
+.lxbar .lxsep{width:1px;align-self:stretch;background:linear-gradient(180deg,transparent,rgba(255,255,255,.18),transparent)}
+.lxpills{display:flex;gap:10px;flex-wrap:wrap;flex:1}
+.lxp{display:inline-flex;align-items:center;gap:9px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);background:rgba(6,6,8,.5);font:700 13.5px var(--ui);color:#fff;white-space:nowrap}
+.lxp small{font:600 10px var(--ui);letter-spacing:.18em;text-transform:uppercase;color:#8d8d98}
+.lxp .g{color:#8ff0b8}.lxp .r{color:#ff9d9d}
+.lxp i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
+.lxp.live i{animation:lxb 1.4s ease-in-out infinite}
+@keyframes lxb{50%{opacity:.25}}
+.lxhud{position:fixed;right:22px;bottom:150px;z-index:9;width:290px;padding:18px 18px 16px;border-radius:24px;
+  background:linear-gradient(180deg,rgba(22,22,25,.86),rgba(8,8,10,.9));border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 30px 60px -24px #000;backdrop-filter:blur(26px);overflow:hidden}
+.lxhud::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(90,120,255,.45) 1px,transparent 1.4px);background-size:14px 14px;
+  -webkit-mask-image:linear-gradient(200deg,#000,transparent 60%);mask-image:linear-gradient(200deg,#000,transparent 60%);opacity:.6;pointer-events:none}
+.lxhud>*{position:relative}
+.lxhud .lxclk{font:200 40px/1 var(--ui);color:#fff;letter-spacing:-.02em}.lxhud .lxclk b{font-weight:800}
+.lxhud .lxcap{margin:6px 0 14px;font:700 9.5px var(--ui);letter-spacing:.28em;text-transform:uppercase;color:#8d8d98}
+.lxhud .lxq{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lxhud .lxq button{padding:9px 10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);font:700 12px var(--ui);color:#fff;transition:border-color .2s,box-shadow .2s}
+.lxhud .lxq button:hover{border-color:#fff;box-shadow:0 0 18px -6px rgba(255,255,255,.6)}
+.lxhud .lxx{position:absolute;top:10px;right:12px;color:#6f6f7a;font-size:16px;line-height:1}
+.lxhud.min .lxq,.lxhud.min .lxcap{display:none}.lxhud.min{width:auto;padding:12px 16px}.lxhud.min .lxclk{font-size:22px}
+@media (max-width:1180px){.lxhud{display:none!important}}
+/* выбор оформления в настройках */
+.lxpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.lxpick button{padding:14px 14px 12px;border-radius:16px;text-align:left;border:1.5px solid var(--edge);background:rgba(255,255,255,.03);transition:border-color .2s,box-shadow .2s}
+.lxpick button b{display:block;font-size:14px}.lxpick button span{display:block;margin-top:4px;font-size:12px;color:var(--ink3);line-height:1.35}
+.lxpick button.on{border-color:var(--ice);box-shadow:0 0 0 1px var(--ice)}
+.lxpick button[data-v="1"],.lxpick button[data-v="2"]{background:linear-gradient(160deg,#141416,#050506);color:#fff}
+.lxpick button[data-v="1"] b,.lxpick button[data-v="2"] b{font-weight:300}.lxpick button[data-v="1"] b i,.lxpick button[data-v="2"] b i{font-style:normal;font-weight:800}
+body.lux .lxpick button.on{border-color:#fff;box-shadow:0 0 22px -8px rgba(255,255,255,.6)}
+
+/* разговорник */
+.pbk{margin-top:18px;padding:20px 22px}
+.pbh{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}.pbh>div{flex:1;min-width:240px}.pbh h4{margin-bottom:4px}
+.pbadd{display:flex;gap:8px;flex:1.3;min-width:320px}.pbadd input{flex:1}
+.pbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.pbi{position:relative;text-align:left;padding:12px 40px 12px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--edge);transition:border-color .15s,background .15s,transform .15s}
+.pbi:hover{border-color:var(--edge2);background:rgba(255,255,255,.06)}.pbi:active{transform:scale(.98)}
+.pbi .zh{display:block;font-size:17px;font-weight:700;color:var(--ink);line-height:1.35;word-break:break-word}
+.pbi .ru{display:block;margin-top:4px;font-size:12.5px;color:var(--ink2)}
+.pbi .x{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--ink3);opacity:0;transition:opacity .15s}
+.pbi:hover .x{opacity:1}.pbi .x:hover{background:rgba(255,90,90,.15);color:#ffb0b0}
+.pbi.ok{border-color:var(--rad)}.pbi.new{animation:phNew 1.4s var(--out)}
+.pbl .pbe{color:var(--ink3);font-size:13px;padding:6px 2px}
+body.lux .pbi{border-radius:18px!important;border-color:rgba(255,255,255,.14)!important}body.lux .pbi:hover{border-color:#fff!important}
+
+/* «стекло как в iOS»: сильнее размытие, блик по верхней кромке, мягкое белое свечение у активных элементов (под каждую тему) */
+body:not(.lux) .glass{backdrop-filter:blur(44px) saturate(185%)!important}
+body:not(.lux) .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 28%);mix-blend-mode:screen}
+body:not(.lux):not(.light) nav .pill{box-shadow:0 0 26px -6px rgba(255,255,255,.42),inset 0 1px 0 rgba(255,255,255,.4)!important}
+body:not(.lux):not(.light) .btn.pri{box-shadow:0 0 26px -8px rgba(255,255,255,.55)!important}
+body:not(.lux):not(.light) .seg button.on{box-shadow:0 0 18px -6px rgba(255,255,255,.5)!important}
+body.light nav .pill{box-shadow:0 6px 18px -6px rgba(20,30,60,.45)!important}
 </style>
 <link rel="stylesheet" href="/ds.css">
 </head>
@@ -1220,7 +1347,7 @@ body.light .srcb{color:#0b5a8a}body.light .srcb.lzt{color:#137a43}
 </div></div>
 
 <div class="top">
-  <div class="brand" title="Dota Checker"><span class="lgm"><canvas data-logo id="lgc"></canvas><img src="/icon.svg" alt=""></span><span class="bn">Dota Checker</span></div>
+  <div class="brand" title="Dota Checker"><span class="lgm"><canvas data-logo id="lgc"></canvas><img src="/icon.svg" alt=""></span><span class="bn"><span class="bl">Dota</span> Checker</span></div>
   <nav id="nav" class="init"><i class="pill"></i>
     <a data-p="lobby" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.3.2 4 1.8 4.5 4.5"/></svg>Лобби</a>
     <a data-p="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/></svg>Матчи</a>
@@ -1237,6 +1364,7 @@ body.light .srcb{color:#0b5a8a}body.light .srcb.lzt{color:#137a43}
 <main>
 <!-- ЛОББИ -->
 <section class="page on" id="p-lobby">
+  <div class="glass lxbar" id="lxbar"><div class="lxid"><div class="lxring"><b>—</b></div><div><div class="lxt">Ожидание</div><div class="lxs">Dota Checker · HUD</div></div></div><i class="lxsep"></i><div class="lxpills"></div></div>
   <div class="hero"><div><h1>Лобби</h1><p id="lobbySub">Все игроки текущей катки — ранг (по OpenDota, последний известный), винрейт и стоимость инвентаря</p></div><div class="sp"></div><button class="btn" id="lcopy" onclick="copyLobby()" title="Скопировать состав матча текстом"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>Скопировать</button><button class="btn" id="lrefresh" onclick="refreshLobby()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg>Обновить</button></div>
   <div class="glass lobo" id="lobo">
     <b>Оверлей лобби поверх Dota</b>
@@ -1312,6 +1440,11 @@ body.light .srcb{color:#0b5a8a}body.light .srcb.lzt{color:#137a43}
     </div>
     <div class="glass panel hist"><h4>История</h4><div id="hist"></div></div>
   </div>
+  <div class="glass pbk" id="pbk">
+    <div class="pbh"><div><h4>Мой разговорник</h4><p class="muted small">Пиши по-русски — переведу на китайский и сохраню навсегда. Клик по фразе — китайский текст в буфере, вставляй в чат Dota.</p></div>
+      <form class="pbadd" id="pbadd"><input class="field" id="pbin" placeholder="Например: подожди, я иду на помощь" maxlength="300" autocomplete="off" spellcheck="false"><button class="btn pri">Перевести и сохранить</button></form></div>
+    <div class="pbl" id="pbl"></div>
+  </div>
 </section>
 
 <!-- САУНДПАД -->
@@ -1380,6 +1513,8 @@ body.light .srcb{color:#0b5a8a}body.light .srcb.lzt{color:#137a43}
       <div class="setrow"><div><b>Точное лобби (-condebug)</b><span>Впишу его в параметры запуска Dota сам. Steam на пару секунд перезапустится, Dota должна быть закрыта</span></div><button class="btn sm" id="fixcd">Включить</button></div>
       <div class="setrow"><div><b>Фон</b><span>Аврора — переливы как в тизере, Небо — картинка</span></div><div class="seg" id="bgSeg"><button data-v="aurora">Аврора</button><button data-v="photo">Небо</button></div></div>
       <div class="setrow"><div><b>Тема</b><span>Тёмная или светлая</span></div><div class="seg" id="themeSeg"><button data-v="dark">Тёмная</button><button data-v="light">Светлая</button></div></div>
+      <div class="setrow" style="display:block"><div><b>Оформление</b><span>«Люкс» меняет вид всей программы и оверлеев поверх игры. Ctrl+Shift+L — переключить быстро</span></div>
+        <div class="lxpick" id="lxpick"><button data-v="0"><b>Акрил</b><span>Обычный вид</span></button><button data-v="1"><b>Л<i>юкс</i></b><span>Чёрное стекло и белые контуры, всё остальное как было</span></button><button data-v="2"><b>Люкс <i>+ HUD</i></b><span>Стиль + панель матча, часы, быстрые кнопки, статистика дня</span></button></div></div>
       <div class="setrow"><div><b>Анимация фона</b><span>Переливы «Авроры» или рябь на «Небе». Если слабый ПК — выключи</span></div><div class="toggle" id="t_wind" onclick="setWind(!windOn)"></div></div>
       <div class="setrow"><div><b>Жидкое стекло</b><span>Шапка и всплывающие окна преломляют то, что под ними, как настоящее стекло. Если на слабом ПК лагает прокрутка — выключи, останется обычное матовое стекло</span></div><div class="toggle" id="t_lg" onclick="setLG(document.body.classList.contains('nolg'))"></div></div>
     </div></section>
@@ -1442,7 +1577,8 @@ let tt;$("#toast").onclick=()=>{$("#toast").className="toast";clearTimeout(tt)};
 function toast(t,err){const e=$("#toast");e.innerHTML=`<span class="ti">${err?"!":"✓"}</span><span>${esc(t)}</span>`;e.className="toast on"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>e.className="toast",err?3800:2400)}
 const money=v=>"$"+(v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 let theme="dark";
-function pushPrefs(){fetch("/api/prefs",{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify({ui_theme:theme,ui_bg:bgStyle})}).catch(()=>{})}
+let prefsReady=false;
+function pushPrefs(){if(!prefsReady)return;fetch("/api/prefs",{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify({ui_theme:theme,ui_bg:bgStyle})}).catch(()=>{})}
 setInterval(pushPrefs,15000);
 function setTheme(v){theme=v=="light"?"light":"dark";LS.set("theme",theme);setTimeout(pushPrefs,50);document.body.classList.toggle("light",theme=="light");$$("#themeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v==theme));if(WCV.cx)wDraw(WCV.t,0)}
 let bgStyle="aurora";
@@ -1630,7 +1766,7 @@ function renderEmpty(L){
 function renderLobby(L,force){
   lastLobby=L;const key=JSON.stringify(L)+"|"+JSON.stringify(health);if(key==lastLobbyKey&&!force)return;lastLobbyKey=key;
   const ph=PH[L.phase]||PH.unknown,have=!!(L.players&&L.players.length);
-  richAlert(L.players||[]);if(document.body.dataset.ph!==L.phase){phaseFx(L.phase,document.body.dataset.ph);window.BUDDY?.phase(L.phase,document.body.dataset.ph);document.body.dataset.ph=L.phase||"unknown";gameBusy=["searching","ready","match"].includes(L.phase);if(WCV.cx)wSync()}
+  richAlert(L.players||[]);if(LUX==2)lxTick();if(document.body.dataset.ph!==L.phase){phaseFx(L.phase,document.body.dataset.ph);window.BUDDY?.phase(L.phase,document.body.dataset.ph);document.body.dataset.ph=L.phase||"unknown";gameBusy=["searching","ready","match"].includes(L.phase);if(WCV.cx)wSync()}
   setTxt($("#livetxt"),chipOf(L));$("#livetxt").parentElement.title=L.note||L.state||"";const dc="dot "+ph.k;if($("#livedot").className!==dc)$("#livedot").className=dc;
   if(!have){lobbyBuilt=false;renderEmpty(L);return}
   if(!lobbyBuilt||!$("#lban")){buildLobby();lobbyBuilt=true}
@@ -2072,7 +2208,7 @@ addEventListener("error",e=>{try{api("ui_error",{msg:String(e.message||e.error||
 addEventListener("unhandledrejection",e=>{const m=String((e.reason&&e.reason.message)||e.reason||"");if(!/Нужно войти|AUTH/.test(m))try{api("ui_error",{msg:m,where:"promise"}).catch(()=>{})}catch(_){}});
 async function runDiag(){$("#diagbox").style.display="block";$("#diag").textContent="Проверяю всё…";try{$("#diag").textContent=await api("diag")}catch(e){$("#diag").textContent=e.message}}
 let started=false,authMode="register",prof={};
-function startApp(){if(started)return;started=true;phrLoad();setInterval(tick,1500);tick();loadHealth();setInterval(loadHealth,8000);
+function startApp(){if(started)return;started=true;phrLoad();pbLoad();api("prefs").then(p=>{if(LS.get("theme",null)==null&&p.ui_theme)setTheme(p.ui_theme);if(LS.get("bg",null)==null&&p.ui_bg)setBg(p.ui_bg);applyLux(p.ui_lux||0);prefsReady=true}).catch(()=>{prefsReady=true});setInterval(tick,1500);tick();loadHealth();setInterval(loadHealth,8000);
   api("settings").then(s=>{myLang=s.target_lang||"ru";langHint()}).catch(()=>{})}
 function drawProf(){setTxt($("#p-nm"),prof.name||"—");setTxt($("#p-av"),(prof.name||"?").slice(0,1).toUpperCase());$("#p-rem").classList.toggle("on",!!prof.remember)}
 function authShow(p){prof=p||{};authMode=prof.exists?"login":"register";const reg=authMode=="register";
@@ -2264,6 +2400,56 @@ document.fonts&&document.fonts.ready.then(()=>LG.refresh());
 const RICH=new Set();
 function richAlert(pl){for(const p of pl){if(p.me||p.inv==null)continue;const t=tierOf(p.inv);if(t!="nk-gold"&&t!="nk-red")continue;const k=(p.account_id||p.name)+"|"+t;if(RICH.has(k))continue;RICH.add(k);
   if(RICH.size>200)RICH.clear();toast(`${t=="nk-gold"?"💎 Легенда":"🔥 Богач"} в лобби: ${p.name} — ${money(p.inv)}${p.team=="Unknown"||!p.team?"":p.team==((pl.find(x=>x.me)||{}).team)?" (твоя команда)":" (соперники)"}`)}}
+
+/* ================= ОФОРМЛЕНИЕ «ЛЮКС» и HUD ================= */
+let LUX=0;const T0=Date.now();
+function applyLux(v,save){LUX=Math.max(0,Math.min(2,+v||0));document.body.classList.toggle("lux",LUX>0);document.body.classList.toggle("luxhud",LUX==2);
+  $$(".lxpick button").forEach(b=>b.classList.toggle("on",+b.dataset.v==LUX));
+  if(save)api("prefs",{ui_lux:LUX}).then(()=>toast(LUX==0?"Оформление: Акрил":LUX==1?"Оформление: Люкс":"Люкс + HUD включён")).catch(e=>toast(e.message,1));
+  requestAnimationFrame(()=>{try{pill()}catch(e){}try{railPill()}catch(e){}try{mtPill()}catch(e){}});lxTick()}
+const lxMoney=v=>v==null?"—":"$"+Math.round(v).toLocaleString("ru-RU");
+let LXM=null,LXMt=0;
+async function lxMatches(){if(Date.now()-LXMt<120000)return;LXMt=Date.now();try{LXM=await api("matches",{})}catch(e){}}
+function lxToday(){const ms=(LXM?.matches||[]).slice().sort((a,b)=>(b.start_time||0)-(a.start_time||0));const d0=new Date();d0.setHours(0,0,0,0);let w=0,l=0;
+  const today=ms.filter(m=>(m.start_time||0)*1000>=d0);today.forEach(m=>{if(m.win===true)w++;else if(m.win===false)l++});
+  const nowM=today.find(m=>m.mmr!=null)?.mmr,before=ms.find(m=>(m.start_time||0)*1000<d0&&m.mmr!=null)?.mmr;return {w,l,mmr:nowM!=null&&before!=null?nowM-before:0}}
+function lxTick(){if(LUX!=2)return;const L=lastLobby||{},pl=L.players||[];
+  const sum=t=>pl.filter(p=>p.team==t&&p.inv!=null).reduce((a,p)=>a+p.inv,0),all=pl.filter(p=>p.inv!=null);
+  const rich=all.slice().sort((a,b)=>b.inv-a.inv)[0],me=pl.find(p=>p.me);
+  const sess=Math.floor((Date.now()-T0)/60000),td=lxToday();
+  const ph={searching:"Поиск игры",ready:"Игра найдена",match:"В матче",post:"Матч окончен",menu:"В меню",closed:"Dota закрыта"}[L.phase]||"Ожидание";
+  const bar=$("#lxbar");if(bar){bar.querySelector(".lxring b").textContent=pl.length||"—";
+    bar.querySelector(".lxt").innerHTML=`${esc(ph.split(" ")[0])} <b>${esc(ph.split(" ").slice(1).join(" ")||"")}</b>`;
+    bar.querySelector(".lxs").textContent=pl.length?`${pl.length} игроков в лобби`:"Dota Checker · HUD";
+    bar.querySelector(".lxpills").innerHTML=[
+      pl.length?`<span class="lxp"><small>Свет</small>${lxMoney(sum("Radiant"))}</span><span class="lxp"><small>Тьма</small>${lxMoney(sum("Dire"))}</span>`:"",
+      rich?`<span class="lxp"><small>Богаче всех</small>${esc(rich.name)} · ${lxMoney(rich.inv)}</span>`:"",
+      me&&me.hero?`<span class="lxp"><small>Ты</small>${esc(me.hero)}</span>`:"",
+      `<span class="lxp"><small>Сегодня</small><span class="g">${td.w}W</span> / <span class="r">${td.l}L</span>${td.mmr?` · ${td.mmr>0?"+":""}${td.mmr} MMR`:""}</span>`,
+      `<span class="lxp"><small>Сессия</small>${sess<60?sess+" мин":Math.floor(sess/60)+" ч "+sess%60+" мин"}</span>`].join("")}
+  const h=$("#lxhud");if(h){const d=new Date();h.querySelector(".lxclk").innerHTML=`${String(d.getHours()).padStart(2,"0")}<b>:${String(d.getMinutes()).padStart(2,"0")}</b>`;
+    h.querySelector(".lxcap").textContent=`${ph} · сессия ${sess} мин`}}
+setInterval(()=>{if(LUX==2){lxTick();lxMatches()}},5000);
+document.body.insertAdjacentHTML("beforeend",`<div class="lxhud${LS.get("lxmin",false)?" min":""}" id="lxhud"><button class="lxx" title="Свернуть" onclick="const h=$('#lxhud');h.classList.toggle('min');LS.set('lxmin',h.classList.contains('min'))">–</button>
+  <div class="lxclk">--:--</div><div class="lxcap">Dota Checker</div>
+  <div class="lxq"><button onclick="api('lobovl_toggle',{}).catch(e=>toast(e.message,1))">Оверлей лобби</button><button onclick="api('overlay_toggle',{}).catch(e=>toast(e.message,1))">Саундпад</button>
+  <button onclick="api('tr_toggle',{}).catch(e=>toast(e.message,1))">Переводчик</button><button onclick="go('meta');setTimeout(mtMine,500)">Мой герой</button>
+  <button onclick="go('meta')">Мета</button><button onclick="go('matches')">Матчи</button></div></div>`);
+$("#lxpick")&&($("#lxpick").onclick=e=>{const b=e.target.closest("button[data-v]");if(b)applyLux(+b.dataset.v,true)});
+document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.shiftKey&&e.code=="KeyL"){e.preventDefault();applyLux((LUX+1)%3,true)}});
+
+
+/* ================= разговорник ================= */
+let PB=[];
+function pbDraw(nw){$("#pbl").innerHTML=PB.length?PB.map((x,i)=>`<button class="pbi${i==0&&nw?" new":""}" data-i="${i}" title="Клик — скопировать китайский"><span class="zh">${esc(x.zh)}</span><span class="ru">${esc(x.ru)}</span><span class="x" data-x="${i}" title="Удалить">✕</span></button>`).join(""):'<div class="pbe">Пока пусто — добавь первую фразу.</div>'}
+async function pbLoad(){try{PB=(await api("pb")).items||[]}catch(e){}pbDraw()}
+$("#pbadd").onsubmit=async e=>{e.preventDefault();const i=$("#pbin"),v=i.value.trim();if(!v)return;const b=e.target.querySelector("button");b.disabled=true;b.textContent="Перевожу…";
+  try{PB=(await api("pb",{add:v})).items;i.value="";pbDraw(true);await copyText(PB[0].zh);toast("Сохранил и скопировал: "+PB[0].zh)}catch(x){toast(x.message,1)}b.disabled=false;b.textContent="Перевести и сохранить"};
+$("#pbl").onclick=async e=>{const x=e.target.closest("[data-x]");if(x){e.stopPropagation();try{PB=(await api("pb",{remove:+x.dataset.x})).items;pbDraw()}catch(y){toast(y.message,1)}return}
+  const b=e.target.closest(".pbi");if(!b)return;const it=PB[+b.dataset.i];await copyText(it.zh);b.classList.add("ok");setTimeout(()=>b.classList.remove("ok"),700);toast("Скопировано: "+it.zh)};
+/* картинки: если не загрузилась (сеть, медленный CDN) — тихо пробуем ещё 2 раза */
+document.addEventListener("error",e=>{const im=e.target;if(im.tagName!="IMG"||!im.src||im.src.startsWith("data:"))return;const n=+(im.dataset.rt||0);if(n>=2)return;im.dataset.rt=n+1;
+  setTimeout(()=>{const u=im.src.replace(/([?&])_rt=\d+&?/,"$1");im.src=u+(u.includes("?")?"&":"?")+"_rt="+(n+1)},1500*(n+1))},true);
 /* ================= Dota Checker: живой логотип ================= */
 const LOGOS=[];
 function logoInit(){if(!window.LiquidLogo)return;$$("canvas[data-logo]").forEach(c=>{if(c._lg)return;const l=LiquidLogo(c,{fps:+c.dataset.fps||30});if(l){c._lg=l;LOGOS.push(l)}})}
@@ -2325,7 +2511,7 @@ function mtTimeline(b){const it=(b.core||[]).map(x=>({...x,x:x.min??x.smin})).fi
   const last=Math.max(...it.map(x=>x.x)),M=Math.max(25,Math.ceil((last+4)/5)*5);
   const lastX=[-99,-99];let html="";
   it.forEach((x,i)=>{const pct=Math.min(98,Math.max(2,x.x/M*100));let lane=pct-lastX[0]>=13?0:pct-lastX[1]>=13?1:(lastX[0]<=lastX[1]?0:1);lastX[lane]=pct;
-    const lbl=x.min!=null?`${Math.max(1,Math.round(x.min))} мин`:x.stage;
+    const lbl=x.min!=null?`${Math.max(1,Math.round(x.min))} мин`:x.late?`${x.smin}+ мин`:x.stage;
     html+=`<div class="ti ${lane?"dn":"up"}" style="left:${pct}%;--d:${150+pct*6}ms" title="${esc(x.name)}${x.cost?` · ${x.cost} золота`:""}"><span class="mit" style="background-image:url('${ITIMG(x.key)}')"></span><b>${esc(lbl)}</b><small>${esc(x.name)}</small></div>`});
   let ticks="";for(let m=0;m<=M;m+=5)ticks+=`<i class="tk" style="left:${m/M*100}%"><span>${m}</span></i>`;
   return `<section class="mbk"><h4>Предметы по минутам <small>${b.src=="D2PT"?"когда в среднем покупают":"по стадиям игры"}</small></h4><div class="mtline"><i class="ax"></i>${ticks}${html}</div></section>`}

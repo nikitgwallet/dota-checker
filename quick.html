@@ -33,7 +33,7 @@ body.light .err{color:#b52a2a}
 <div class="wrap">
   <div class="top dz">
     <div class="drag"><img src="/icon.svg" alt=""><div style="min-width:0"><b>Быстрый перевод</b><span id="hk">из буфера обмена</span></div></div>
-    <button class="ib" id="bx" title="Скрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <span class="lxclock" id="lxclock"></span><button class="ib" id="bx" title="Скрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="body"><div class="res" id="res"><div class="mn"><span class="ld"></span>Перевожу…</div></div></div>
 </div>
@@ -52,7 +52,7 @@ addEventListener("mousemove",e=>{if(natDrag&&!e.buttons){natDrag=false;e.stopImm
 addEventListener("mouseup",()=>{natDrag=false},true);
 const HOLD=15;let lastT=0,hover=false,hideAt=0;
 function render(q){
-  document.body.classList.toggle("light",q.theme=="light");document.body.dataset.bg=q.bg||"aurora";
+  document.body.classList.toggle("light",q.theme=="light");document.body.classList.toggle("lux",q.lux>0);document.body.classList.toggle("luxhud",q.lux==2);document.body.dataset.bg=q.bg||"aurora";
   $("#hk").textContent=q.key?q.key+" — перевести буфер ещё раз":"из буфера обмена";
   const R=$("#res");
   if(q.state=="busy"){R.className="res";R.innerHTML=`<div class="mn"><span class="ld"></span>${q.kind=="image"?"Читаю текст с картинки…":"Перевожу…"}</div>`;return}
@@ -72,6 +72,8 @@ document.addEventListener("mouseenter",()=>{hover=true});document.addEventListen
 $("#bx").onclick=()=>{hideAt=0;api("qt_hide").catch(()=>{})};
 document.addEventListener("contextmenu",e=>e.preventDefault());
 poll();
+
+setInterval(()=>{const c=document.getElementById("lxclock");if(c&&document.body.classList.contains("luxhud")){const d=new Date();c.innerHTML=String(d.getHours()).padStart(2,"0")+"<b>:"+String(d.getMinutes()).padStart(2,"0")+"</b>"}},1000);
 </script>
 </body>
 </html>

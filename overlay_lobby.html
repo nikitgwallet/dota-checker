@@ -143,14 +143,16 @@ body.light .hp .av{box-shadow:0 0 0 2px #fff}
 </style>
 <link rel="stylesheet" href="/ds.css">
 <link rel="stylesheet" href="/overlay_theme.css">
-<script src="/coach.js"></script>
+<script src="/coach.js">
+setInterval(()=>{const c=document.getElementById("lxclock");if(c&&document.body.classList.contains("luxhud")){const d=new Date();c.innerHTML=String(d.getHours()).padStart(2,"0")+"<b>:"+String(d.getMinutes()).padStart(2,"0")+"</b>"}},1000);
+</script>
 </head>
 <body>
 <div class="bgl"></div>
 <div class="wrap">
   <div class="top dz">
     <div class="drag"><img src="/icon.svg" alt=""><div style="min-width:0"><b>Лобби</b><span id="st"><i class="dot"></i>Проверяю…</span></div></div>
-    <button class="ib" id="bmin" title="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
+    <span class="lxclock" id="lxclock"></span><button class="ib" id="bmin" title="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
     <button class="ib" id="bhide" title="Скрыть (клавиша показа вернёт)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="sum dz" id="sum"></div>
@@ -222,7 +224,7 @@ function row(p,max){
     <i class="wb" style="width:${p.inv?Math.max(3,Math.round(p.inv/max*90)):0}%"></i></div>`}
 function render(s){
   const L=s.lobby||{},pl=L.players||[];if(s.nick_tiers)TIERS=s.nick_tiers;
-  document.body.classList.toggle("light",s.theme=="light");document.body.dataset.bg=s.bg||"aurora";
+  document.body.classList.toggle("light",s.theme=="light");document.body.classList.toggle("lux",s.lux>0);document.body.classList.toggle("luxhud",s.lux==2);document.body.dataset.bg=s.bg||"aurora";
   ROSH={t:s.rosh_t||0,off:(s.now||Date.now()/1000)-Date.now()/1000,key:s.rosh_key||""};drawRosh();
   const ban=$("#ban");
   if(s.paused){ban.className="banner on";ban.textContent="Бинды звуков на паузе"}else if(s.chat_open){ban.className="banner c on";ban.textContent="Пишешь в чат — бинды на буквах отпущены"}else ban.className="banner";

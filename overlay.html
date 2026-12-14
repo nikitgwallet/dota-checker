@@ -69,7 +69,7 @@ body.light .say{color:#fff}
 <div class="wrap">
   <div class="top dz">
     <div class="drag"><img src="/icon.svg" alt=""><div style="min-width:0"><b>Саундпад</b><br><span id="hint">Выбери фразу · клавиша — сказать</span></div></div>
-    <button class="ib" id="bmin" title="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
+    <span class="lxclock" id="lxclock"></span><button class="ib" id="bmin" title="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
     <button class="ib" id="bhide" title="Скрыть (клавиша показа вернёт)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="cur">
@@ -104,7 +104,7 @@ const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7
 function render(s){
   const k=s.keys||{};
   document.body.classList.toggle("mini",!!s.collapsed);
-  document.body.classList.toggle("light",s.theme=="light");document.body.dataset.bg=s.bg||"aurora";
+  document.body.classList.toggle("light",s.theme=="light");document.body.classList.toggle("lux",s.lux>0);document.body.classList.toggle("luxhud",s.lux==2);document.body.dataset.bg=s.bg||"aurora";
   document.body.classList.toggle("hassel",!!s.sel);
   $("#cname").textContent=s.sel?nice(s.sel):(s.files.length?"ничего не выбрано":"нет фраз");$("#cname").classList.toggle("none",!s.sel);
   $("#csub").textContent=s.oneshot?"Выбрано · один раз":"Выбрано";
@@ -149,6 +149,8 @@ const slUp=e=>{if(!slDrag)return;slDrag=false;$("#sl").classList.remove("draggin
 $("#sl").addEventListener("pointerup",slUp);$("#sl").addEventListener("pointercancel",slUp);
 $("#sl").addEventListener("wheel",e=>{e.preventDefault();const a=Math.max(SMIN,Math.min(1,+((S?.alpha??.88)-Math.sign(e.deltaY)*.05).toFixed(2)));if(S)S.alpha=a;slSet(a);slSend(a,true)},{passive:false});
 document.addEventListener("contextmenu",e=>e.preventDefault());
+
+setInterval(()=>{const c=document.getElementById("lxclock");if(c&&document.body.classList.contains("luxhud")){const d=new Date();c.innerHTML=String(d.getHours()).padStart(2,"0")+"<b>:"+String(d.getMinutes()).padStart(2,"0")+"</b>"}},1000);
 </script>
 </body>
 </html>
