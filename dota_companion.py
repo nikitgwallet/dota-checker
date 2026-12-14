@@ -50,7 +50,7 @@ HIST_PATH = os.path.join(HERE, "Игроки.txt")
 MATCHES_PATH = os.path.join(HERE, "matches.json")
 PROMPT_PATH = os.path.join(HERE, "translator_prompt.txt")
 PROMPT_DEFAULT = os.path.join(RES if "RES" in globals() else HERE, "translator_prompt_default.txt")
-APP_FILES = ("dota_companion.py", "ui.html", "overlay.html", "overlay_lobby.html", "translator.html", "quick.html", "overlay_theme.css", "ds.css", "coach.js", "logo.js", "translator_prompt.txt", "translator_prompt_default.txt")
+APP_FILES = ("dota_companion.py", "ui.html", "skin.js", "overlay.html", "overlay_lobby.html", "translator.html", "quick.html", "overlay_theme.css", "ds.css", "coach.js", "logo.js", "translator_prompt.txt", "translator_prompt_default.txt")
 KEEP_VERSIONS = 6                     # текущая + 5 прошлых
 STEAM64_BASE = 76561197960265728
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DotaCompanion/2.1"
@@ -96,7 +96,9 @@ DEFAULT_CONFIG = {
     "tr_lang": "zh-CN",        # на какой язык переводить свой ответ
     "ui_theme": "dark",
     "ui_bg": "aurora",
-    "ui_lux": 0,               # оформление «Люкс»: 0 — выкл, 1 — только стиль, 2 — стиль + HUD
+    "ui_lux": 0,
+    "tr_style": "classic",
+    "ui_custom": {},           # свой стиль: акцент, свечение, скругления, шрифт, часы, прозрачность панелей     # вид переводчика: classic / chat / compact / duo / book               # оформление «Люкс»: 0 — выкл, 1 — только стиль, 2 — стиль + HUD
     "buddy": True,             # помощник-чудик в окне программы
     "ai": {"provider": "off", "base": "", "key": "", "model": ""},   # нейросеть для перевода
     "coach_on": True,          # подсказки Капли в оверлее лобби
@@ -2299,7 +2301,37 @@ def parse_ai(text):
     return {"main": main, "copy": clean, "mean": mean, "variants": variants[:6], "raw": t}
 
 
-def ai_translate(cfg, text, target):
+TR_TONES = {"polite": "Тон этого ответа: вежливо и дружелюбно.",
+            "rude": "Тон этого ответа: дерзко и по-игровому, с подколкой, но без мата и оскорблений.",
+            "short": "Тон этого ответа: максимально коротко, как пишут в спешке во время файта.",
+            "fun": "Тон этого ответа: с юмором, как мем из игрового чата."}
+TR_STYLES = ("classic", "chat", "compact", "duo", "book")
+SKIN_DEF = {"accent": "auto", "glow": 55, "radius": "soft", "font": "wide", "grid": True, "clock": True, "sec": False,
+            "round": True, "hudbar": True, "hudfloat": True, "glass": 70}
+SKIN_ENUM = {"accent": ("auto", "white", "ice", "violet", "gold", "mint", "rose"), "radius": ("soft", "round", "sharp"),
+             "font": ("thin", "regular", "wide")}
+
+
+def skin_clean(c):
+    out = dict(SKIN_DEF)
+    for k, v in (c or {}).items():
+        if k not in SKIN_DEF:
+            continue
+        d = SKIN_DEF[k]
+        if k in SKIN_ENUM:
+            if v in SKIN_ENUM[k]:
+                out[k] = v
+        elif isinstance(d, bool):
+            out[k] = bool(v)
+        else:
+            try:
+                out[k] = max(0, min(100, int(float(v))))
+            except (TypeError, ValueError):
+                pass
+    return out
+
+
+def ai_translate(cfg, text, target, tone=None):
     """Перевод нейросетью. Для китайского — твои правила из translator_prompt.txt, для остальных языков — общий игровой промпт."""
     a = dict(cfg.get("ai") or {})
     prov = a.get("provider") or "off"
@@ -2315,6 +2347,8 @@ def ai_translate(cfg, text, target):
         if not model:
             raise RuntimeError("в " + p["name"] + " нет загруженной модели")
     sys_p = ai_prompt()          # только твои правила из translator_prompt.txt — ничего от себя не добавляю
+    if tone in TR_TONES:         # тон добавляется только если ты сам его выбрал
+        sys_p += "\n\n" + TR_TONES[tone]
     user = text
     body = {"model": model, "temperature": 0.4, "max_tokens": 700,
             "messages": [{"role": "system", "content": sys_p}, {"role": "user", "content": user}]}
@@ -3339,18 +3373,18 @@ class Core:
         return inv
 
     # ---------- переводчик (ручной)
-    def _smart_tr(self, text, lang):
+    def _smart_tr(self, text, lang, tone=None):
         """Сначала нейросеть (если настроена), при сбое — обычный быстрый переводчик."""
         # переводчик работает только по твоему промпту — без нейросети и без запасного Google
         if (self.cfg.get("ai") or {}).get("provider", "off") == "off":
             raise RuntimeError("Переводчик работает по твоим правилам через нейросеть — подключи её: Настройки → Нейросеть")
         a = self.cfg.get("ai") or {}
-        ck = "tr2|" + hashlib.md5(f"{a.get('provider')}|{a.get('model')}|{lang}|{text.strip().lower()}|{len(ai_prompt())}".encode("utf-8")).hexdigest()
+        ck = "tr2|" + hashlib.md5(f"{a.get('provider')}|{a.get('model')}|{lang}|{tone or ''}|{text.strip().lower()}|{len(ai_prompt())}".encode("utf-8")).hexdigest()
         hit = self.svc._cache_get(ck, 30 * 86400)
         if hit:                                     # ту же фразу уже переводили — ответ мгновенно, без нейросети
             return dict(hit, cached=True)
         try:
-            r = ai_translate(self.cfg, text, lang)
+            r = ai_translate(self.cfg, text, lang, tone if tone in TR_TONES else None)
         except Exception as e:
             log("ai", str(e)[:160])
             raise RuntimeError(str(e)[:200])
@@ -3361,33 +3395,42 @@ class Core:
             self.svc._cache_put(ck, res)
         return res
 
-    def api_pb(self, add=None, remove=None, move=None, items=None):
+    def api_pb(self, add=None, remove=None, move=None, items=None, save=None, use=None, pin=None, tone=None):
         """Разговорник: свои фразы по-русски → китайский перевод, хранится всегда (config.json)."""
         pb = [x for x in (self.cfg.get("phrasebook") or []) if isinstance(x, dict) and x.get("zh")]
         if add:
             ru = re.sub(r"\s+", " ", str(add)).strip()[:300]
             if not ru:
                 raise RuntimeError("пустая фраза")
-            r = self._smart_tr(ru, "zh-CN")
+            r = self._smart_tr(ru, "zh-CN", tone)
             zh = (r.get("tr") or r.get("main") or "").strip()
             if not zh:
                 raise RuntimeError("нейросеть не вернула перевод")
             pb = [x for x in pb if x.get("ru", "").lower() != ru.lower()]
             pb.insert(0, {"ru": ru, "zh": zh, "mean": (r.get("mean") or "").strip()[:300], "t": int(time.time())})
+        if isinstance(save, dict) and str(save.get("zh") or "").strip():          # готовая пара из чата — без повторного перевода
+            ru = re.sub(r"\s+", " ", str(save.get("ru") or "")).strip()[:300]
+            zh = str(save["zh"]).strip()[:300]
+            pb = [x for x in pb if x.get("zh") != zh]
+            pb.insert(0, {"ru": ru, "zh": zh, "mean": str(save.get("mean") or "")[:300], "t": int(time.time())})
+        if use is not None and 0 <= int(use) < len(pb):
+            pb[int(use)]["n"] = int(pb[int(use)].get("n") or 0) + 1
+        if pin is not None and 0 <= int(pin) < len(pb):
+            pb[int(pin)]["pin"] = not pb[int(pin)].get("pin")
         if remove is not None:
             pb = [x for i, x in enumerate(pb) if i != int(remove)]
         if isinstance(items, list):
             pb = [x for x in items if isinstance(x, dict) and x.get("zh")][:300]
-        if add or remove is not None or isinstance(items, list):
+        if add or remove is not None or isinstance(items, list) or isinstance(save, dict) or use is not None or pin is not None:
             self.cfg["phrasebook"] = pb[:300]
             self._ovl_save()
         return {"items": pb}
 
-    def api_translate(self, text, lang="en"):
+    def api_translate(self, text, lang="en", tone=None):
         text = str(text).strip()[:1000]
         if not text:
             raise RuntimeError("пустой текст")
-        return self._smart_tr(text, lang or "en")
+        return self._smart_tr(text, lang or "en", tone)
 
     # ---------- нейросеть: настройки
     def api_ai_state(self):
@@ -3525,7 +3568,7 @@ class Core:
         return {"files": [{"name": f, "key": self.cfg["sound_hotkeys"].get(f, "")} for f in files], "sel": sel,
                 "playing": (n or {}).get("name", ""), "keys": self.cfg.get("ovl_keys") or {}, "stop_key": self.cfg.get("stop_hotkey", ""),
                 "collapsed": bool(self.cfg.get("ovl_collapsed")), "sound_ok": self.sound.ok, "visible": self._ovl_visible,
-                "theme": self.cfg.get("ui_theme"), "bg": self.cfg.get("ui_bg"), "lux": self.cfg.get("ui_lux", 0), "paused": self.binds_paused, "chat_open": self.chat_open,
+                "theme": self.cfg.get("ui_theme"), "bg": self.cfg.get("ui_bg"), "lux": self.cfg.get("ui_lux", 0), "custom": skin_clean(self.cfg.get("ui_custom")), "paused": self.binds_paused, "chat_open": self.chat_open,
                 "oneshot": bool(self.cfg.get("ovl_oneshot")), "pause_key": self.cfg.get("pause_key", ""),
                 "can_overlay": self.ovl_factory is not None, "alpha": self._ovl_alpha()}
 
@@ -3610,6 +3653,7 @@ class Core:
         u.FindWindowW.restype = ctypes.c_void_p
         u.GetWindowLongW.restype = ctypes.c_long
         a = int(round(alpha * 255))
+        rnd = skin_clean(self.cfg.get("ui_custom")).get("round", True)
         for d in retries:
             if d:
                 time.sleep(d)
@@ -3618,13 +3662,14 @@ class Core:
                 continue
             h = ctypes.c_void_p(h)
             ex = u.GetWindowLongW(h, -20)
-            if a >= 254:                          # 100% — обычное сплошное окно, без layered
+            if a >= 254 and not rnd:              # 100% и без скруглений — обычное сплошное окно, без layered
                 if ex & 0x80000:
                     u.SetWindowLongW(h, -20, ex & ~0x80000)
                 return True
             if not ex & 0x80000:
                 u.SetWindowLongW(h, -20, ex | 0x80000)
-            if u.SetLayeredWindowAttributes(h, 0, a, 2):
+            # цвет-ключ #010203 (фон окна вне скруглённой панели) становится полностью прозрачным — углы круглые
+            if u.SetLayeredWindowAttributes(h, 0x030201 if rnd else 0, min(255, a), 3 if rnd else 2):
                 return True
         return False
 
@@ -3698,7 +3743,7 @@ class Core:
         with self.lock:
             lob = json.loads(json.dumps(self.lobby))
         return {"lobby": lob, "key": self.cfg.get("lob_key", ""), "alpha": self._lob_alpha(),
-                "theme": self.cfg.get("ui_theme"), "bg": self.cfg.get("ui_bg"), "lux": self.cfg.get("ui_lux", 0), "paused": self.binds_paused, "chat_open": self.chat_open,
+                "theme": self.cfg.get("ui_theme"), "bg": self.cfg.get("ui_bg"), "lux": self.cfg.get("ui_lux", 0), "custom": skin_clean(self.cfg.get("ui_custom")), "paused": self.binds_paused, "chat_open": self.chat_open,
                 "rosh_t": 0, "now": time.time(), "rosh_key": "", "nick_tiers": self._tiers(),
                 "clock_adj": self.clock_adj, "coach_on": bool(self.cfg.get("coach_on", True)),
                 "coach": dict(DEFAULT_CONFIG["coach"], **(self.cfg.get("coach") or {})), "busy_keys": list(self.hotkeys.failed),
@@ -3963,6 +4008,10 @@ class Core:
             if not t["blue"] < t["orange"] < t["red"] < t["gold"]:
                 raise RuntimeError("пороги должны расти: синий < оранжевый < красный < золотой")
             self.cfg["nick_tiers"] = t
+        if isinstance(kw.get("ui_custom"), dict):
+            self.cfg["ui_custom"] = skin_clean(dict(self.cfg.get("ui_custom") or {}, **kw["ui_custom"]))
+        if kw.get("tr_style") in TR_STYLES:
+            self.cfg["tr_style"] = kw["tr_style"]
         if kw.get("ui_lux") is not None:
             try:
                 self.cfg["ui_lux"] = max(0, min(2, int(kw["ui_lux"])))
@@ -3977,7 +4026,7 @@ class Core:
             self.cfg["coach"] = c
         if kw:
             self._ovl_save()
-        return {k: self.cfg.get(k) for k in ("ui_theme", "ui_bg", "ui_lux", "chat_pause", "ovl_oneshot", "tr_lang", "buddy", "pause_key", "qt_key", "tr_key", "coach_on")} | {
+        return {"ui_custom": skin_clean(self.cfg.get("ui_custom"))} | {k: self.cfg.get(k) for k in ("ui_theme", "ui_bg", "ui_lux", "tr_style", "chat_pause", "ovl_oneshot", "tr_lang", "buddy", "pause_key", "qt_key", "tr_key", "coach_on")} | {
             "coach": dict(DEFAULT_CONFIG["coach"], **(self.cfg.get("coach") or {})), "busy_keys": list(self.hotkeys.failed), "nick_tiers": self._tiers(),
             "paused": self.binds_paused, "chat_open": self.chat_open, "typing_binds": sorted(k for k in self._all_keys() if is_typing_key(k))}
 
@@ -4097,13 +4146,13 @@ class Core:
                 ctypes.windll.user32.SetForegroundWindow(h)
             threading.Thread(target=back, daemon=True).start()
 
-    def api_tr(self, text, mode="in"):
+    def api_tr(self, text, mode="in", tone=None):
         """mode=in — чужое сообщение на твой язык; out — твой ответ на язык собеседника (и в буфер обмена)."""
         text = str(text or "").strip()[:600]
         if not text:
             raise RuntimeError("пустой текст")
         if mode == "out":
-            r = self._smart_tr(text, self.cfg.get("tr_lang") or "zh-CN")
+            r = self._smart_tr(text, self.cfg.get("tr_lang") or "zh-CN", tone)
             clip_set(r["tr"])
         else:
             r = self._smart_tr(text, self.cfg.get("target_lang") or "ru")
@@ -4111,7 +4160,8 @@ class Core:
         return r
 
     def api_tr_state(self):
-        return {"lang": self.cfg.get("tr_lang"), "key": self.cfg.get("tr_key", ""), "theme": self.cfg.get("ui_theme"), "bg": self.cfg.get("ui_bg"), "lux": self.cfg.get("ui_lux", 0)}
+        return {"lang": self.cfg.get("tr_lang"), "key": self.cfg.get("tr_key", ""), "theme": self.cfg.get("ui_theme"), "bg": self.cfg.get("ui_bg"), "lux": self.cfg.get("ui_lux", 0), "custom": skin_clean(self.cfg.get("ui_custom")),
+                "style": self.cfg.get("tr_style", "classic")}
 
     def api_clip(self, text):
         return {"ok": clip_set(text)}
@@ -4357,7 +4407,7 @@ class Core:
                 self._qt_visible = False
 
     def api_qt_state(self):
-        return dict(self.qt, now=time.time(), theme=self.cfg.get("ui_theme", "dark"), bg=self.cfg.get("ui_bg", "aurora"), lux=self.cfg.get("ui_lux", 0), key=self.cfg.get("qt_key", ""))
+        return dict(self.qt, now=time.time(), theme=self.cfg.get("ui_theme", "dark"), bg=self.cfg.get("ui_bg", "aurora"), lux=self.cfg.get("ui_lux", 0), custom=skin_clean(self.cfg.get("ui_custom")), key=self.cfg.get("qt_key", ""))
 
     def api_qt_hide(self):
         self._qt_show(False)
@@ -4681,7 +4731,7 @@ def make_server(core, token):
                         return self._send(200, f.read(), ct)
                 except OSError:
                     return self._send(404, "{}")
-            if path in ("/coach.js", "/logo.js", "/ds.css", "/overlay_theme.css"):
+            if path in ("/coach.js", "/logo.js", "/skin.js", "/ds.css", "/overlay_theme.css"):
                 return self._static(path.strip("/"))
             if path == "/img":
                 q = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
@@ -5048,7 +5098,7 @@ def main():
                     xy = [1500, 120]
             h = Core.OVL_HC if core.cfg.get("ovl_collapsed") else Core.OVL_H
             kw = dict(width=Core.OVL_W, height=h, x=int(xy[0]), y=int(xy[1]), frameless=True, easy_drag=False,
-                      on_top=True, resizable=False, background_color="#0b0d18", focus=False, shadow=True)
+                      on_top=True, resizable=False, background_color="#010203", focus=False, shadow=True)
             try:
                 w = webview.create_window(Core.OVL_TITLE, url + "overlay", **kw)
             except TypeError:                     # старый pywebview без части параметров
@@ -5074,7 +5124,7 @@ def main():
                 xy = [40, 90]
             h = Core.LOB_HC if core.cfg.get("lob_collapsed") else Core.LOB_H
             kw = dict(width=Core.LOB_W, height=h, x=int(xy[0]), y=int(xy[1]), frameless=True, easy_drag=False,
-                      on_top=True, resizable=False, background_color="#0b0d18", focus=False, shadow=True)
+                      on_top=True, resizable=False, background_color="#010203", focus=False, shadow=True)
             try:
                 w = webview.create_window(Core.LOB_TITLE, url + "overlay_lobby", **kw)
             except TypeError:
@@ -5102,13 +5152,17 @@ def main():
             except Exception:
                 pass
             kw = dict(width=560, height=380, x=max(0, sw // 2 - 280), y=110, frameless=True, easy_drag=False,
-                      on_top=True, resizable=False, background_color="#0b0d18", shadow=True)
+                      on_top=True, resizable=False, background_color="#010203", shadow=True)
             try:
                 w = webview.create_window(Core.TR_TITLE, url + "translator", **kw)
             except TypeError:
                 kw.pop("shadow", None)
                 kw.pop("easy_drag", None)
                 w = webview.create_window(Core.TR_TITLE, url + "translator", **kw)
+            try:
+                w.events.shown += lambda *a: core._safe(core._win_alpha, Core.TR_TITLE, 1.0, (0.05, 0.3, 1))
+            except Exception:
+                pass
             return w
 
         core.tr_factory = make_translator
@@ -5122,13 +5176,17 @@ def main():
             except Exception:
                 pass
             kw = dict(width=500, height=230, x=max(0, sw // 2 - 250), y=90, frameless=True, easy_drag=False,
-                      on_top=True, resizable=False, background_color="#0b0d18", focus=False, shadow=True)
+                      on_top=True, resizable=False, background_color="#010203", focus=False, shadow=True)
             try:
                 w = webview.create_window(Core.QT_TITLE, url + "quick", **kw)
             except TypeError:
                 for k in ("focus", "shadow", "easy_drag"):
                     kw.pop(k, None)
                 w = webview.create_window(Core.QT_TITLE, url + "quick", **kw)
+            try:
+                w.events.shown += lambda *a: core._safe(core._win_alpha, Core.QT_TITLE, 1.0, (0.05, 0.3, 1))
+            except Exception:
+                pass
             return w
 
         core.qt_factory = make_quick

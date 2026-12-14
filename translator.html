@@ -5,6 +5,7 @@
 <title>Dota Checker — перевод</title>
 <link rel="stylesheet" href="/ds.css">
 <link rel="stylesheet" href="/overlay_theme.css">
+<script src="/skin.js"></script>
 <style>
 .wrap{gap:0}
 .top{padding-bottom:6px}
@@ -74,7 +75,7 @@ body.light .err{color:#b52a2a}
 <div class="wrap">
   <div class="top dz">
     <div class="drag"><img src="/icon.svg" alt=""><div style="min-width:0"><b>Перевод</b><span id="hk">по твоим правилам</span></div></div>
-    <span class="modehint" id="mh"></span><div class="seg" id="mode"><span class="lxclock" id="lxclock"></span><button data-v="in" class="on" title="Чужое сообщение — на русский">Понять</button><button data-v="out" title="Твой ответ — на китайский, сразу в буфер обмена">Ответить</button></div>
+    <span class="modehint" id="mh"></span><span class="lxclock skclk" id="lxclock"></span><div class="seg" id="mode"><button data-v="in" class="on" title="Чужое сообщение — на русский">Понять</button><button data-v="out" title="Твой ответ — на китайский, сразу в буфер обмена">Ответить</button></div>
     <button class="ib" id="bimg" title="Перевести картинку из буфера (Ctrl+V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></button>
     <button class="ib" id="bx" title="Закрыть (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
@@ -116,7 +117,7 @@ function pushRecent(src,copy){if(!copy)return;const l=LSg("ovlRecent",[]).filter
 function autoMode(){if(manual)return;const t=$("#q").value;const ru=/[А-Яа-яЁё]/.test(t),zh=/[\u4e00-\u9fff]/.test(t);const v=ru&&!zh?"out":"in";if(v!=mode)setMode(v,true)}
 function setMode(v,auto){mode=v;if(!auto)manual=true;$("#mh").textContent=manual?"вручную":"авто по языку";document.querySelectorAll("#mode button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
   $("#q").placeholder=v=="in"?"Вставь чужое сообщение или картинку (Ctrl+V) и нажми Enter":"Напиши ответ по-русски и нажми Enter — перевод сразу в буфер"}
-async function load(){try{const s=await api("tr_state");document.body.classList.toggle("light",s.theme=="light");document.body.classList.toggle("lux",s.lux>0);document.body.classList.toggle("luxhud",s.lux==2);document.body.dataset.bg=s.bg||"aurora";
+async function load(){try{const s=await api("tr_state");document.body.classList.toggle("light",s.theme=="light");document.body.classList.toggle("lux",s.lux>0);DCSkin.apply(s.lux,s.custom,s.theme=="light");document.body.classList.toggle("luxhud",s.lux==2);document.body.dataset.bg=s.bg||"aurora";
   $("#hk").textContent=s.key?s.key+" — показать / скрыть":"по твоим правилам"}catch(e){}}
 function show(html,cls=""){const r=$("#res");r.className="res "+cls;r.innerHTML=html}
 function wait(t){show(`<div class="mn"><span class="ld"></span>${esc(t)}</div>`,"busy")}
@@ -179,7 +180,7 @@ function chipAdd(){const c=$("#chips");if(c.querySelector("input"))return;const 
 $("#chips").addEventListener("contextmenu",async e=>{const b=e.target.closest("button:not(.padd)");if(!b)return;e.preventDefault();
   b.classList.add("bye");try{PHR=(await api("phrases",{remove:b.textContent})).items}catch(x){}setTimeout(drawChips,180)});
 
-setInterval(()=>{const c=document.getElementById("lxclock");if(c&&document.body.classList.contains("luxhud")){const d=new Date();c.innerHTML=String(d.getHours()).padStart(2,"0")+"<b>:"+String(d.getMinutes()).padStart(2,"0")+"</b>"}},1000);
+
 </script>
 </body>
 </html>

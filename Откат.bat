@@ -34,7 +34,7 @@ if not defined d (
   pause
   exit /b
 )
-for %%f in (dota_companion.py ui.html overlay.html overlay_lobby.html translator.html quick.html overlay_theme.css ds.css coach.js logo.js translator_prompt_default.txt) do (
+for %%f in (dota_companion.py ui.html overlay.html overlay_lobby.html translator.html quick.html overlay_theme.css ds.css coach.js logo.js skin.js translator_prompt_default.txt) do (
   if exist "backups\!d!\%%f" copy /y "backups\!d!\%%f" "%%f" >nul
 )
 echo.

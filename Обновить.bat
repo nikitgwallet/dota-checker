@@ -49,7 +49,7 @@ timeout /t 2 /nobreak >nul
 echo   [2/4] Сохраняю старые файлы в backups\до_обновления...
 set "BK=!T!backups\до_обновления_!OLD!"
 if not exist "!BK!" mkdir "!BK!" >nul 2>&1
-for %%f in (dota_companion.py ui.html overlay.html overlay_lobby.html translator.html quick.html overlay_theme.css ds.css coach.js logo.js) do if exist "!T!%%f" copy /y "!T!%%f" "!BK!\" >nul
+for %%f in (dota_companion.py ui.html overlay.html overlay_lobby.html translator.html quick.html overlay_theme.css ds.css coach.js logo.js skin.js) do if exist "!T!%%f" copy /y "!T!%%f" "!BK!\" >nul
 
 echo   [3/4] Ставлю новые файлы (настройки, профиль и история не трогаются)...
 set "BAD=0"

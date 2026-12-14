@@ -99,6 +99,36 @@ body.lux .chips button{background:transparent!important;border:1.3px solid rgba(
 body.lux .chips button:hover{border-color:#fff!important}
 body.lux .sl,body.lux input[type=range]{accent-color:#fff}
 /* HUD-часы в шапке (режим «Люкс + HUD») */
-.lxclock{display:none;margin-left:auto;margin-right:6px;font:250 15px/1 var(--ui);color:#fff;letter-spacing:.02em;white-space:nowrap}
+.lxclock{display:none;margin-left:auto;margin-right:6px;font:300 14px/1 var(--ui);color:var(--ink);letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lxclock i{font-style:normal;font-size:10px;color:var(--ink3)}
 .lxclock b{font-weight:800}
-body.luxhud .lxclock{display:block}
+body.sk-clock .lxclock{display:block}
+
+/* ===== свой стиль (skin.js) для окон поверх игры ===== */
+body{--acc:124,211,255;--glow:.55;--glass:.7;--wr:16px}
+body.sk-r-sharp{--wr:8px}body.sk-r-round{--wr:24px}
+/* круглые углы окна: вне панели — цвет-ключ #010203, Windows делает его прозрачным */
+html{background:#010203}
+body.sk-round .wrap{border-radius:var(--wr)!important;overflow:hidden}
+body.sk-round .bgl{border-radius:var(--wr);inset:0}
+body:not(.sk-round) .wrap,body:not(.sk-round) .bgl{border-radius:0!important}
+/* прозрачность панелей */
+body:not(.light):not(.lux){--acr:rgba(23,26,36,calc(.35 + .55*var(--glass)));--acr2:rgba(31,35,48,calc(.42 + .5*var(--glass)))}
+body.lux .wrap{background:linear-gradient(180deg,rgba(20,20,23,calc(.55 + .4*var(--glass))),rgba(6,6,8,calc(.6 + .36*var(--glass))))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,calc(.06 + .12*var(--glow))),inset 0 0 calc(40px*var(--glow)) rgba(var(--acc),calc(.06*var(--glow)))!important;border-color:rgba(var(--acc),calc(.14 + .2*var(--glow)))!important}
+body.lux .wrap::before{content:"";position:absolute;left:14%;right:14%;top:0;height:1px;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(var(--acc),calc(.35 + .6*var(--glow))),transparent)}
+body.sk-nogrid .wrap::after{display:none!important}
+body.lux .seg button.on,body.lux .btn.pri,body.lux #bsay{box-shadow:0 0 calc(22px*var(--glow)) calc(-4px*var(--glow)) rgba(var(--acc),calc(.8*var(--glow)))!important}
+body.lux.sk-accent .seg button.on,body.lux.sk-accent .btn.pri,body.lux.sk-accent #bsay{background:rgb(var(--acc))!important;border-color:rgb(var(--acc))!important}
+body.lux .top button:hover,body.lux .btn:hover,body.lux .chips button:hover{border-color:rgba(var(--acc),.9)!important;box-shadow:0 0 calc(18px*var(--glow)) calc(-6px*var(--glow)) rgba(var(--acc),.8)!important}
+body.lux .lxclock{text-shadow:0 0 calc(16px*var(--glow)) rgba(var(--acc),calc(.7*var(--glow)))}
+body.sk-accent:not(.lux):not(.light){--ice:rgb(var(--acc))}
+/* ползунок прозрачности — тонкая дорожка и круглый бегунок */
+.sl{height:22px!important;background:none!important;border:0!important;overflow:visible!important}
+.sl::before{content:"";position:absolute;left:0;right:0;top:50%;height:5px;margin-top:-2.5px;border-radius:9px;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.sl .fl{top:50%!important;bottom:auto!important;height:5px!important;margin-top:-2.5px;border-radius:9px!important;background:linear-gradient(90deg,rgba(var(--acc),.35),rgb(var(--acc)))!important;box-shadow:0 0 calc(12px*var(--glow)) rgba(var(--acc),calc(.6*var(--glow)))}
+.sl .fl::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.6),0 0 calc(14px*var(--glow)) rgba(var(--acc),calc(.8*var(--glow)))}
+.sl svg{display:none!important}
+body.light .sl::before{background:rgba(20,24,40,.12)}
+body.light .sl .fl{background:linear-gradient(90deg,rgba(26,143,214,.35),rgb(26,143,214))!important}
+.sl{margin-right:40px}.sl b{right:-40px!important;width:34px;text-align:right;transform:translateY(-50%)!important;font:700 11.5px var(--ui)!important}

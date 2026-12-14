@@ -5,6 +5,7 @@
 <title>Dota Checker — быстрый перевод</title>
 <link rel="stylesheet" href="/ds.css">
 <link rel="stylesheet" href="/overlay_theme.css">
+<script src="/skin.js"></script>
 <style>
 .body{flex:1;min-height:0;padding:0 12px 10px;display:flex;flex-direction:column;gap:6px}
 .res{position:relative;flex:1;min-height:0;overflow:auto;border-radius:12px;padding:10px 12px;background:var(--acr);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--glint);user-select:text}
@@ -33,7 +34,7 @@ body.light .err{color:#b52a2a}
 <div class="wrap">
   <div class="top dz">
     <div class="drag"><img src="/icon.svg" alt=""><div style="min-width:0"><b>Быстрый перевод</b><span id="hk">из буфера обмена</span></div></div>
-    <span class="lxclock" id="lxclock"></span><button class="ib" id="bx" title="Скрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <span class="lxclock skclk" id="lxclock"></span><button class="ib" id="bx" title="Скрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="body"><div class="res" id="res"><div class="mn"><span class="ld"></span>Перевожу…</div></div></div>
 </div>
@@ -52,7 +53,7 @@ addEventListener("mousemove",e=>{if(natDrag&&!e.buttons){natDrag=false;e.stopImm
 addEventListener("mouseup",()=>{natDrag=false},true);
 const HOLD=15;let lastT=0,hover=false,hideAt=0;
 function render(q){
-  document.body.classList.toggle("light",q.theme=="light");document.body.classList.toggle("lux",q.lux>0);document.body.classList.toggle("luxhud",q.lux==2);document.body.dataset.bg=q.bg||"aurora";
+  document.body.classList.toggle("light",q.theme=="light");document.body.classList.toggle("lux",q.lux>0);DCSkin.apply(q.lux,q.custom,q.theme=="light");document.body.classList.toggle("luxhud",q.lux==2);document.body.dataset.bg=q.bg||"aurora";
   $("#hk").textContent=q.key?q.key+" — перевести буфер ещё раз":"из буфера обмена";
   const R=$("#res");
   if(q.state=="busy"){R.className="res";R.innerHTML=`<div class="mn"><span class="ld"></span>${q.kind=="image"?"Читаю текст с картинки…":"Перевожу…"}</div>`;return}
@@ -73,7 +74,7 @@ $("#bx").onclick=()=>{hideAt=0;api("qt_hide").catch(()=>{})};
 document.addEventListener("contextmenu",e=>e.preventDefault());
 poll();
 
-setInterval(()=>{const c=document.getElementById("lxclock");if(c&&document.body.classList.contains("luxhud")){const d=new Date();c.innerHTML=String(d.getHours()).padStart(2,"0")+"<b>:"+String(d.getMinutes()).padStart(2,"0")+"</b>"}},1000);
+
 </script>
 </body>
 </html>
