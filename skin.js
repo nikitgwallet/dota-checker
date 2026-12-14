@@ -3,7 +3,7 @@
    Все голубые акценты из таблиц стилей перекрашиваются в выбранный цвет (в «Люксе» — в белый). */
 (function () {
   const ACC = { white: [255, 255, 255], ice: [124, 211, 255], violet: [186, 164, 255], gold: [255, 208, 122], mint: [122, 232, 180], rose: [255, 132, 164] };
-  const DEF = { accent: "auto", glow: 55, radius: "soft", font: "wide", grid: true, clock: true, sec: false, date: false, weather: false, round: true, hudbar: true, hudfloat: true, glass: 70 };
+  const DEF = { accent: "auto", glow: 55, radius: "soft", font: "wide", grid: true, clock: true, sec: false, date: false, weather: false, round: false, hudbar: true, hudfloat: true, glass: 70 };
   const S = { key: null, timer: 0, c: Object.assign({}, DEF), lux: 0 };
 
   function conv(r, g, b, a, T) {

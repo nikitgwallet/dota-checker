@@ -2091,6 +2091,31 @@ AI_PRESETS = {
 }
 
 
+import http.client as _hc
+import ssl as _ssl
+
+
+class _FastConn(_hc.HTTPSConnection):
+    """Соединение с нейросетью: на подключение и TLS-рукопожатие — 10 секунд, на сам ответ — сколько нужно."""
+    def connect(self):
+        long_t = self.timeout
+        self.timeout = 10 if not long_t else min(10, long_t)
+        try:
+            super().connect()
+        except (OSError, _ssl.SSLError) as e:
+            raise ConnectionError("соединение не установилось: %s" % e)
+        self.sock.settimeout(long_t)
+        self.timeout = long_t
+
+
+class _FastHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_FastConn, req, context=self._context)
+
+
+_AI_OPENER = urllib.request.build_opener(_FastHandler())
+
+
 def _ai_req(base, path, key, body=None, timeout=30):
     url = base.rstrip("/") + path
     h = {"User-Agent": UA, "Content-Type": "application/json"}
@@ -2102,8 +2127,19 @@ def _ai_req(base, path, key, body=None, timeout=30):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, headers=h, method="POST" if data else "GET")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            raw = r.read().decode("utf-8", "replace")
+        raw = None
+        for n in range(3):        # соединение с сервисом бывает «залипает» на рукопожатии — ждём 10 с и пробуем заново
+            try:
+                with _AI_OPENER.open(req, timeout=timeout) as r:
+                    raw = r.read().decode("utf-8", "replace")
+                break
+            except urllib.error.HTTPError:
+                raise
+            except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+                msg = str(getattr(e, "reason", e))
+                if n == 2 or not re.search(r"соединение|handshake|reset|EOF|aborted|10054|10060|temporarily", msg, re.I):
+                    raise urllib.error.URLError(getattr(e, "reason", e))
+                log("ai retry", n + 1, msg[:80])
         try:
             return json.loads(raw)
         except ValueError:
@@ -2308,7 +2344,7 @@ TR_TONES = {"polite": "Тон этого ответа: вежливо и дру�
 TR_STYLES = ("classic", "chat", "compact", "duo", "book", "assist")
 SKIN_DEF = {"accent": "auto", "glow": 55, "radius": "soft", "font": "wide", "grid": True, "clock": True, "sec": False,
             "date": False, "weather": False,
-            "round": True, "hudbar": True, "hudfloat": True, "glass": 70}
+            "round": False, "hudbar": True, "hudfloat": True, "glass": 70}
 SKIN_ENUM = {"accent": ("auto", "white", "ice", "violet", "gold", "mint", "rose"), "radius": ("soft", "round", "sharp"),
              "font": ("thin", "regular", "wide")}
 
@@ -2376,34 +2412,15 @@ def assist_prompt(core):
 
 
 def win_round(h, radius):
-    """Скруглённые углы окна поверх игры: регион окна (клики по углам уходят в игру, всё остальное — как обычно)
-    + на Windows 11 сглаживание углов средствами DWM. radius=0 — прямые углы."""
+    """Скруглённые углы окна поверх игры средствами Windows 11 (DWM) — только внешний вид, на перетаскивание и клики не влияет.
+    radius=0 — прямые углы. На Windows 10 просто ничего не меняется."""
     import ctypes
-    from ctypes import wintypes
-    u, g = ctypes.windll.user32, ctypes.windll.gdi32
-    g.CreateRoundRectRgn.restype = ctypes.c_void_p
-    u.SetWindowRgn.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_bool]
-    u.GetWindowRect.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.RECT)]
-    r = wintypes.RECT()
-    if not u.GetWindowRect(h, ctypes.byref(r)):
-        return False
-    w, hh = r.right - r.left, r.bottom - r.top
     try:
-        u.GetDpiForWindow.argtypes = [ctypes.c_void_p]
-        k = (u.GetDpiForWindow(h) or 96) / 96.0
-    except Exception:
-        k = 1.0
-    try:
-        pref = ctypes.c_int(2 if radius >= 12 else (3 if radius else 1))   # DWMWCP_ROUND / ROUNDSMALL / DONOTROUND
-        ctypes.windll.dwmapi.DwmSetWindowAttribute(ctypes.c_void_p(h) if isinstance(h, int) else h, 33, ctypes.byref(pref), 4)
-    except Exception:
-        pass
-    if radius <= 0:
-        u.SetWindowRgn(h, None, True)
+        pref = ctypes.c_int(2 if radius else 1)            # DWMWCP_ROUND / DWMWCP_DONOTROUND
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(h, 33, ctypes.byref(pref), 4)
         return True
-    d = max(2, int(round(radius * 2 * k)))
-    rgn = g.CreateRoundRectRgn(0, 0, w + 1, hh + 1, d, d)
-    return bool(u.SetWindowRgn(h, rgn, True))
+    except Exception:
+        return False
 
 
 def ai_translate(cfg, text, target, tone=None):
@@ -3839,9 +3856,8 @@ class Core:
         u.FindWindowW.restype = ctypes.c_void_p
         u.GetWindowLongW.restype = ctypes.c_long
         a = int(round(alpha * 255))
-        sk = skin_clean(self.cfg.get("ui_custom"))
-        rnd = sk.get("round", True)
-        rad = {"sharp": 8, "soft": 14, "round": 22}.get(sk.get("radius"), 14)
+        rnd = skin_clean(self.cfg.get("ui_custom")).get("round", False)
+        rad = 8 if rnd else 0
         for d in retries:
             if d:
                 time.sleep(d)
@@ -3850,7 +3866,9 @@ class Core:
                 continue
             h = ctypes.c_void_p(h)
             ex = u.GetWindowLongW(h, -20)
-            self._safe(win_round, h, rad if rnd else 0)
+            if rnd or getattr(self, "_rounded", {}).get(title):
+                self._safe(win_round, h, rad)
+                self.__dict__.setdefault("_rounded", {})[title] = bool(rnd)
             if a >= 254:                          # 100% — обычное сплошное окно, без layered
                 if ex & 0x80000:
                     u.SetWindowLongW(h, -20, ex & ~0x80000)

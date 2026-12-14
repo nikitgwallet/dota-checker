@@ -106,9 +106,9 @@ body.sk-clock .lxclock{display:block}
 
 /* ===== свой стиль (skin.js) для окон поверх игры ===== */
 body{--acc:124,211,255;--glow:.55;--glass:.7;--wr:14px}
-/* круглые углы: само окно обрезано по скруглению (регион Windows), панель повторяет тот же радиус */
-body.sk-round .wrap{border-radius:var(--wr)!important;overflow:hidden}
-body.sk-round .bgl{border-radius:var(--wr);inset:0}
+/* углы окна: прямые; «Круглые углы» — скругляет сама Windows 11 (8 px), панель повторяет тот же радиус */
+body.sk-round .wrap{border-radius:8px!important;overflow:hidden}
+body.sk-round .bgl{border-radius:8px;inset:0}
 body:not(.sk-round) .wrap,body:not(.sk-round) .bgl{border-radius:0!important}
 /* прозрачность панелей */
 body:not(.light):not(.lux){--acr:rgba(23,26,36,calc(.35 + .55*var(--glass)));--acr2:rgba(31,35,48,calc(.42 + .5*var(--glass)))}
